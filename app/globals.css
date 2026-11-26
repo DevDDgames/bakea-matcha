@@ -98,7 +98,7 @@ h1.title em { color: var(--orange); font-style: italic; font-weight: 600; }
 }
 .cal { display: flex; flex-direction: column; width: 100%; height: 100%; text-align: center; }
 .cal span:first-child { font-size: 9px; font-weight: 700; letter-spacing: .06em; color: var(--muted); background: rgba(42,29,18,.05); padding: 2px 0; }
-.cal span:last-child { font-size: 13px; font-weight: 600; flex: 1; display: grid; place-items: center; white-space: nowrap; letter-spacing: -.02em; }
+.cal span:last-child { font-size: 13px; font-weight: 600; flex: 1; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
 .meta-text strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 18px; line-height: 1.3; }
 .meta-text strong a { text-decoration: none; }
 .meta-text strong a:hover { color: var(--orange); }
@@ -187,7 +187,7 @@ h1.title em { color: var(--orange); font-style: italic; font-weight: 600; }
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 26px; min-width: 46px; padding: 0 8px;
   background: #fff; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-weight: 600; color: #111;
 }
-.pl-revolut b { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; background: #111; color: #fff; font-size: 10px; }
+.pl-cb { color: #fff; background: linear-gradient(135deg, #1c3f94, #0d7fc2 55%, #2bb24c); border-color: transparent; font-weight: 800; letter-spacing: .03em; }
 .pl-visa { color: #1a1f71; font-style: italic; font-weight: 900; font-size: 13px; letter-spacing: .02em; }
 .pl-mc { padding: 0 6px; }
 .pl-google b { font-size: 14px; }
@@ -291,3 +291,13 @@ html { scroll-behavior: smooth; scroll-padding-top: 12px; }
 .reschedule .input { margin-bottom: 10px; }
 .reschedule-actions { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
 .reschedule-actions .btn { width: auto; flex: 1; min-width: 200px; }
+
+/* ---------- Case calendrier & lien Maps ---------- */
+.cal .cal-arrow { font-style: normal; font-weight: 400; font-size: 11px; margin: 0 2px; color: var(--muted); position: relative; top: -1px; }
+.meta-link { text-decoration: none; color: inherit; border-radius: 12px; margin-left: -8px; margin-right: -8px; padding: 6px 8px; transition: background .15s; }
+.meta-link:hover { background: rgba(255, 74, 28, .06); }
+.meta-link:hover strong { color: var(--orange); }
+.meta-link:hover .meta-icon { border-color: var(--orange); color: var(--orange); }
+.meta-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.meta-arrow { display: inline-block; font-size: .85em; transition: transform .15s; }
+.meta-link:hover .meta-arrow { transform: translate(2px, -2px); }

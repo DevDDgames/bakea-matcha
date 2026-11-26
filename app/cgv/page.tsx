@@ -20,7 +20,7 @@ export default function Page() {
 
       <h2>3. Commande et paiement</h2>
       <p>
-        La commande est payée en ligne via Revolut (Revolut Pay, carte, Apple Pay, Google Pay). Elle est ferme dès le
+        La commande est payée en ligne via Stripe (carte bancaire, Apple Pay, Google Pay). Elle est ferme dès le
         paiement accepté ; un email de confirmation vous est alors envoyé.
       </p>
 

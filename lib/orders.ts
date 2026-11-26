@@ -1,11 +1,11 @@
 import 'server-only';
 import { db, getSettings } from './supabase-server';
-import { FAILED, getRevolutOrder, PAID } from './revolut';
+import { getCheckout } from './stripe';
 import { sendConfirmation } from './mail';
 import { Order } from './types';
 
 /**
- * Vérifie le paiement Revolut d'une commande en attente et la passe « à récupérer »
+ * Vérifie le paiement Stripe d'une commande en attente et la passe « à récupérer »
  * (puis envoie le mail une seule fois). Idempotent : peut être appelé plusieurs fois.
  */
 export async function syncPayment(orderId: string): Promise<Order | null> {
@@ -13,9 +13,9 @@ export async function syncPayment(orderId: string): Promise<Order | null> {
   if (!order) return null;
   if (order.status !== 'en_attente_paiement' || !order.payment_id) return order;
 
-  const payment = await getRevolutOrder(order.payment_id);
+  const session = await getCheckout(order.payment_id);
 
-  if (PAID.includes(payment.state)) {
+  if (session.payment_status === 'paid' || session.payment_status === 'no_payment_required') {
     // Le filtre sur le statut garantit qu'un seul appel « gagne » (pas de double mail).
     const { data: updated } = await db()
       .from('orders')
@@ -28,7 +28,7 @@ export async function syncPayment(orderId: string): Promise<Order | null> {
     return sendAndMark(updated);
   }
 
-  if (FAILED.includes(payment.state)) {
+  if (session.status === 'expired') {
     const { data } = await db().from('orders').update({ status: 'annule' }).eq('id', orderId).select('*').single<Order>();
     return data;
   }

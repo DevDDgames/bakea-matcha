@@ -95,22 +95,22 @@ export default async function Home() {
 
         <div className="meta">
           <div className="meta-icon">
-            <div className="cal"><span>{monthName(s.start_date).slice(0, 3).toUpperCase()}.</span><span>{dayNum(s.start_date)}→{dayNum(s.end_date)}</span></div>
+            <div className="cal"><span>{monthName(s.start_date).slice(0, 3).toUpperCase()}.</span><span>{dayNum(s.start_date)}<i className="cal-arrow" aria-hidden>→</i>{dayNum(s.end_date)}</span></div>
           </div>
           <div className="meta-text">
             <strong>Retrait {periodLabel(s.start_date, s.end_date)}</strong>
             <span>Du mardi au dimanche, aux horaires du café<br />{SHOP.closure}</span>
           </div>
         </div>
-        <div className="meta">
+        <a className="meta meta-link" href={SHOP.maps} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir Bakea, ${SHOP.address}, ${SHOP.city} dans Maps (nouvel onglet)`}>
           <div className="meta-icon" aria-hidden>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>
           </div>
           <div className="meta-text">
-            <strong><a href={SHOP.maps} target="_blank" rel="noreferrer">Bakea ↗</a></strong>
+            <strong>Bakea <span className="meta-arrow" aria-hidden>↗</span></strong>
             <span>{SHOP.address}, {SHOP.city}</span>
           </div>
-        </div>
+        </a>
 
         <div className="card" id="commander">
           <div className="card-head">Précommande</div>

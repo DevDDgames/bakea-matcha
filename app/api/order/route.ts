@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db, getSettings, supabaseConfigured } from '@/lib/supabase-server';
-import { createRevolutOrder } from '@/lib/revolut';
+import { createCheckout, stripeConfigured } from '@/lib/stripe';
+import { longDate } from '@/lib/dates';
 import { orderRef } from '@/lib/dates';
 import { Order } from '@/lib/types';
 
@@ -14,7 +15,7 @@ const ERRORS: Record<string, string> = {
 };
 
 export async function POST(req: Request) {
-  if (!supabaseConfigured() || !process.env.REVOLUT_SECRET_KEY) {
+  if (!supabaseConfigured() || !stripeConfigured()) {
     return NextResponse.json({ error: 'Le paiement n’est pas encore configuré.' }, { status: 503 });
   }
   const b = await req.json().catch(() => ({}));
@@ -49,22 +50,24 @@ export async function POST(req: Request) {
   }
   const order = data as Order;
 
-  // 2) Paiement Revolut (page hébergée)
+  // 2) Paiement Stripe Checkout (page hébergée)
   try {
     const s = await getSettings();
     const site = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
     const ref = orderRef(order.number);
-    const payment = await createRevolutOrder({
-      amount: order.amount_cents,
-      description: `Bakea ${ref} · ${order.quantity} × ${s.product_name} · retrait ${order.pickup_date}`,
-      reference: ref,
+    const session = await createCheckout({
       orderId: order.id,
+      reference: ref,
+      productName: `${s.product_name} (${s.volume})`,
+      description: `Commande ${ref} · retrait le ${longDate(order.pickup_date)} au 3 rue de Lancry, Paris 10e`,
+      unitAmount: order.unit_price_cents,
+      quantity: order.quantity,
       email: order.email,
-      fullName: `${order.first_name} ${order.last_name}`,
-      redirectUrl: `${site}/commande/${order.id}`,
+      successUrl: `${site}/commande/${order.id}`,
+      cancelUrl: `${site}/#commander`,
     });
-    await db().from('orders').update({ payment_id: payment.id }).eq('id', order.id);
-    return NextResponse.json({ url: payment.checkout_url });
+    await db().from('orders').update({ payment_id: session.id }).eq('id', order.id);
+    return NextResponse.json({ url: session.url });
   } catch (e) {
     console.error(e);
     await db().from('orders').update({ status: 'annule', note: 'Erreur création paiement' }).eq('id', order.id);

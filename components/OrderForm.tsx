@@ -10,8 +10,8 @@ const colOf = (d: string) => ({ 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 0: 6 } as Record<n
 
 function PayLogos() {
   return (
-    <div className="paylogos" aria-label="Moyens de paiement acceptés : Revolut Pay, Visa, Mastercard, Apple Pay, Google Pay">
-      <span className="pl pl-revolut" title="Revolut Pay"><b>R</b> Pay</span>
+    <div className="paylogos" aria-label="Moyens de paiement acceptés : carte bancaire, Visa, Mastercard, Apple Pay, Google Pay">
+      <span className="pl pl-cb" title="Carte bancaire">CB</span>
       <span className="pl pl-visa" title="Visa">VISA</span>
       <span className="pl pl-mc" title="Mastercard">
         <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden><circle cx="11" cy="9" r="8" fill="#EB001B" /><circle cx="19" cy="9" r="8" fill="#F79E1B" /><path d="M15 2.7a8 8 0 0 1 0 12.6 8 8 0 0 1 0-12.6z" fill="#FF5F00" /></svg>
@@ -149,7 +149,7 @@ export default function OrderForm(props: {
       <button className="btn" disabled={!valid || loading}>
         {loading ? 'Redirection vers le paiement…' : `Payer ${euros(total)} et réserver`}
       </button>
-      <div className="secure">🔒 Paiement 100 % sécurisé via Revolut</div>
+      <div className="secure">🔒 Paiement 100 % sécurisé via Stripe</div>
       <PayLogos />
       {error && <div className="error" role="alert">{error}</div>}
     </form>
