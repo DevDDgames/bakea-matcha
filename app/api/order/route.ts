@@ -59,7 +59,7 @@ export async function POST(req: Request) {
       orderId: order.id,
       reference: ref,
       productName: `${s.product_name} (${s.volume})`,
-      description: `Commande ${ref} · retrait le ${longDate(order.pickup_date)} au 3 rue de Lancry, Paris 10e`,
+      description: `Retrait le ${longDate(order.pickup_date)} au 3 rue de Lancry, Paris 10e`,
       unitAmount: order.unit_price_cents,
       quantity: order.quantity,
       email: order.email,
