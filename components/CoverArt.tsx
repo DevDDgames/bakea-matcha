@@ -27,7 +27,7 @@ export default function CoverArt() {
         <path d="M96 -40 q30 -30 50 -6 q-26 22 -50 6z" fill="#7d9b3c" stroke="#2a1d12" strokeWidth="3" />
         <path d="M-96 -20 q-34 -22 -48 6 q28 16 48 -6z" fill="#7d9b3c" stroke="#2a1d12" strokeWidth="3" />
       </g>
-      <text x="200" y="372" textAnchor="middle" fontFamily="Fraunces, Georgia, serif" fontStyle="italic" fontSize="22" fill="#ff4a1c">Pâte à tartiner · Matcha · Noël</text>
+      <text x="200" y="372" textAnchor="middle" fontFamily="Fraunces, Georgia, serif" fontStyle="italic" fontSize="22" fill="#ff4a1c"><tspan>Pâte à tartiner</tspan><tspan dx="16">Matcha</tspan><tspan dx="16">Noël</tspan></text>
     </svg>
   );
 }
