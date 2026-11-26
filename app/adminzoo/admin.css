@@ -149,3 +149,5 @@ table.orders th.th-plain { padding: 9px 10px; }
 }
 .pwd-eye:hover { color: var(--ink); background: rgba(42, 29, 18, .05); }
 .pwd-eye:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+
+.moved { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600; color: var(--matcha); background: var(--matcha-soft); border-radius: 6px; padding: 1px 6px; cursor: help; }

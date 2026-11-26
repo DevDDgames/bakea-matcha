@@ -35,6 +35,31 @@ export function periodLabel(start: string, end: string) {
     : `du ${n(start)} ${monthName(start)} au ${n(end)} ${monthName(end)}`;
 }
 
+// Heure d'ouverture par jour (0 = dimanche), pour le délai de modification « 24 h avant ».
+export const OPENING_START: Record<number, string> = { 0: '10:00', 2: '09:00', 3: '09:00', 4: '13:00', 5: '09:00', 6: '10:00' };
+
+/** Date + heure actuelles à Paris, au format 'YYYY-MM-DDTHH:mm' (comparable en texte). */
+export function nowParis() {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(new Date()).replace(' ', 'T');
+}
+
+export function addDays(d: string, n: number) {
+  const x = parse(d);
+  x.setUTCDate(x.getUTCDate() + n);
+  return fmt(x);
+}
+
+/** Limite pour modifier un retrait : 24 h avant l'ouverture du café le jour du retrait. */
+export const changeDeadline = (pickup: string) => `${addDays(pickup, -1)}T${OPENING_START[weekday(pickup)] ?? '09:00'}`;
+export const canChange = (pickup: string) => nowParis() < changeDeadline(pickup);
+/** « vendredi 4 décembre à 10h » */
+export function deadlineLabel(pickup: string) {
+  const [h, m] = (OPENING_START[weekday(pickup)] ?? '09:00').split(':');
+  return `${longDate(addDays(pickup, -1))} à ${Number(h)}h${m === '00' ? '' : m}`;
+}
+
 export function todayParis() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 }

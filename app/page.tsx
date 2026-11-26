@@ -99,7 +99,7 @@ export default async function Home() {
           </div>
           <div className="meta-text">
             <strong>Retrait {periodLabel(s.start_date, s.end_date)}</strong>
-            <span>Du mardi au dimanche, aux horaires du café · {SHOP.closure.replace('Café fermé', 'fermé')}</span>
+            <span>Du mardi au dimanche, aux horaires du café<br />{SHOP.closure}</span>
           </div>
         </div>
         <div className="meta">
@@ -179,9 +179,13 @@ export default async function Home() {
           <p>
             {SHOP.address}, {SHOP.city}
             <br />
-            Mar, mer, ven 9h–18h · Jeu 13h–18h
+            Mar, mer, ven : 9h – 18h
             <br />
-            Sam 10h–18h30 · Dim 10h–18h
+            Jeu : 13h – 18h
+            <br />
+            Sam : 10h – 18h30
+            <br />
+            Dim : 10h – 18h
             <br />
             Fermé le lundi
             <br />

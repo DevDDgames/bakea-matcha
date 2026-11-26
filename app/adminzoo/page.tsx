@@ -253,7 +253,10 @@ function Orders({ session }: { session: Session }) {
                 <td data-label="Email" className="c-email"><a href={`mailto:${o.email}`}>{o.email}</a></td>
                 <td data-label="Quantité"><b>{o.quantity}</b></td>
                 <td data-label="Montant">{euros(o.amount_cents)}</td>
-                <td data-label="Retrait">{longDate(o.pickup_date)}</td>
+                <td data-label="Retrait">
+                  {longDate(o.pickup_date)}
+                  {o.note?.includes('déplacé') && <span className="moved" title={o.note}>déplacé</span>}
+                </td>
                 <td data-label="Statut" className="c-status">
                   <select className={`status ${o.status}`} value={o.status} onChange={(e) => setOrderStatus(o, e.target.value as OrderStatus)}>
                     {o.status === 'en_attente_paiement' && <option value="en_attente_paiement">Paiement en attente</option>}

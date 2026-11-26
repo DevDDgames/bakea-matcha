@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { syncPayment } from '@/lib/orders';
-import { getSettings, supabaseConfigured } from '@/lib/supabase-server';
-import { euros, longDate, OPENING_HOURS, orderRef, weekday } from '@/lib/dates';
+import { getReserved, getSettings, supabaseConfigured } from '@/lib/supabase-server';
+import Reschedule from '@/components/Reschedule';
+import { canChange, deadlineLabel, euros, longDate, OPENING_HOURS, orderRef, pickupDays, weekday } from '@/lib/dates';
 import { SHOP } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -59,7 +60,24 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <span aria-hidden style={{ fontSize: 20 }}>📍</span>
         <div><strong>Uniquement en retrait au café</strong>Présentez le mail de confirmation (envoyé à {order.email}) ou le numéro {orderRef(order.number)} au comptoir.</div>
       </div>
+      {order.status === 'a_recuperer' && (canChange(order.pickup_date) ? (
+        <Reschedule
+          orderId={order.id}
+          current={order.pickup_date}
+          deadline={deadlineLabel(order.pickup_date)}
+          days={await rescheduleDays(s, order.quantity)}
+        />
+      ) : (
+        <p className="reschedule-note">La date ne peut plus être modifiée en ligne. Un imprévu ? Répondez à votre mail de confirmation.</p>
+      ))}
       <p><Link href="/" style={{ color: 'var(--orange)' }}>← Retour</Link></p>
     </main>
   );
+}
+
+async function rescheduleDays(s: Awaited<ReturnType<typeof getSettings>>, qty: number) {
+  const reserved = await getReserved();
+  return pickupDays(s.start_date, s.end_date, s.closed_dates)
+    .filter(canChange)
+    .map((d) => ({ date: d, hours: OPENING_HOURS[weekday(d)], available: (reserved[d] ?? 0) + qty <= s.daily_cap }));
 }

@@ -2,7 +2,7 @@ import 'server-only';
 import nodemailer from 'nodemailer';
 import { SITE_URL } from './site';
 import { Order, SHOP } from './types';
-import { euros, longDate, OPENING_HOURS, orderRef, weekday } from './dates';
+import { euros, longDate, OPENING_HOURS, orderRef, weekday, deadlineLabel } from './dates';
 
 // Envoi via le Gmail de Bakea (SMTP + « mot de passe d'application » Google).
 function transport() {
@@ -14,15 +14,19 @@ function transport() {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-export function confirmationEmail(o: Order, productName: string, siteUrl: string) {
+export function confirmationEmail(o: Order, productName: string, siteUrl: string, opts: { updated?: boolean } = {}) {
   const ref = orderRef(o.number);
   const date = longDate(o.pickup_date);
   const hours = OPENING_HOURS[weekday(o.pickup_date)];
-  const subject = `Votre précommande ${ref} — retrait le ${date} 🍵`;
+  const manageUrl = `${siteUrl}/commande/${o.id}`;
+  const deadline = deadlineLabel(o.pickup_date);
+  const subject = opts.updated
+    ? `Nouvelle date de retrait pour ${ref} : ${date} 🍵`
+    : `Votre précommande ${ref} — retrait le ${date} 🍵`;
 
   const text = `Bonjour ${o.first_name},
 
-Merci pour votre précommande chez Bakea !
+${opts.updated ? 'Votre date de retrait a bien été modifiée.' : 'Merci pour votre précommande chez Bakea !'}
 
 Commande : ${ref}
 ${o.quantity} × ${productName} — ${euros(o.amount_cents)} (payé)
@@ -33,6 +37,9 @@ Bakea — ${SHOP.address}, ${SHOP.city}
 
 Présentez simplement ce mail (ou votre numéro ${ref}) au comptoir.
 Pas d'envoi postal ni de livraison.
+
+Un imprévu ? Vous pouvez changer de jour de retrait jusqu'au ${deadline} :
+${manageUrl}
 
 À très vite,
 L'équipe Bakea
@@ -49,8 +56,8 @@ ${siteUrl}`;
   <div style="font-family:Georgia,serif;font-style:italic;color:#ff4a1c;font-size:16px;margin-top:6px">Coffee shop à impact positif</div>
 </td></tr>
 <tr><td style="padding:16px 28px 0">
-  <h1 style="font-family:Georgia,serif;font-size:26px;margin:0 0 8px;color:#2a1d12">Merci ${esc(o.first_name)} !</h1>
-  <p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#4b3b2b">Votre précommande est confirmée et payée. On vous attend au café pour la récupérer.</p>
+  <h1 style="font-family:Georgia,serif;font-size:26px;margin:0 0 8px;color:#2a1d12">${opts.updated ? 'C’est noté' : 'Merci'} ${esc(o.first_name)} !</h1>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#4b3b2b">${opts.updated ? 'Votre date de retrait a bien été modifiée. Voici votre récapitulatif à jour.' : 'Votre précommande est confirmée et payée. On vous attend au café pour la récupérer.'}</p>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
     ${row('Commande', ref)}
     ${row('Produit', `${o.quantity} × ${esc(productName)}`)}
@@ -65,8 +72,14 @@ ${siteUrl}`;
     Aucune livraison ni envoi postal. Présentez ce mail ou le numéro <strong>${ref}</strong> au comptoir.
   </div>
 </td></tr>
+<tr><td style="padding:0 28px 20px">
+  <div style="border:1px solid #eadfcb;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5;color:#4b3b2b">
+    <strong style="color:#2a1d12">Un imprévu ?</strong> Vous pouvez changer de jour de retrait jusqu’au <strong>${deadline}</strong>.<br>
+    <a href="${manageUrl}" style="display:inline-block;margin-top:10px;background:#2a1d12;color:#fffaf0;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:600">Modifier ma date de retrait</a>
+  </div>
+</td></tr>
 <tr><td style="padding:0 28px 28px;font-size:13px;color:#8a7a66;line-height:1.5">
-  Un empêchement ? Répondez simplement à ce mail.<br>
+  Une autre question ? Répondez simplement à ce mail.<br>
   À très vite,<br>L'équipe Bakea · <a href="${SHOP.instagram}" style="color:#ff4a1c">@bakea.coffee</a>
 </td></tr>
 </table>
@@ -76,9 +89,9 @@ ${siteUrl}`;
   return { subject, text, html };
 }
 
-export async function sendConfirmation(o: Order, productName: string) {
+export async function sendConfirmation(o: Order, productName: string, opts: { updated?: boolean } = {}) {
   const siteUrl = SITE_URL;
-  const { subject, text, html } = confirmationEmail(o, productName, siteUrl);
+  const { subject, text, html } = confirmationEmail(o, productName, siteUrl, opts);
   await transport().sendMail({
     from: `"Bakea" <${process.env.GMAIL_USER}>`,
     to: o.email,

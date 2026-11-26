@@ -27,7 +27,11 @@ export default function Page() {
       <h2>4. Retrait uniquement</h2>
       <p>
         Pas de livraison. La commande est à retirer chez Bakea, {C.address}, le jour choisi, aux horaires d’ouverture, sur
-        présentation de l’email de confirmation. Un empêchement ? Écrivez-nous, on trouvera une autre date.
+        présentation de l’email de confirmation.
+      </p>
+      <p>
+        Vous pouvez changer vous-même de jour de retrait jusqu’à 24 h avant l’ouverture du café le jour prévu, grâce au lien
+        reçu dans l’email de confirmation (selon les places disponibles). Passé ce délai, écrivez-nous.
       </p>
 
       <h2>5. Annulation et rétractation</h2>

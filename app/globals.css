@@ -281,3 +281,13 @@ html { scroll-behavior: smooth; scroll-padding-top: 12px; }
   .pl-visa { font-size: 12px; }
   .pl-mc svg { width: 26px; }
 }
+
+/* ---------- Modification de la date ---------- */
+.change-note { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.reschedule { border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 20px; }
+.reschedule-note { margin: 0 0 10px; font-size: 15px; color: var(--ink-2); }
+.reschedule .small-btn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 14px; cursor: pointer; font-weight: 600; }
+.reschedule .small-btn:hover { border-color: var(--ink); }
+.reschedule .input { margin-bottom: 10px; }
+.reschedule-actions { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.reschedule-actions .btn { width: auto; flex: 1; min-width: 200px; }
