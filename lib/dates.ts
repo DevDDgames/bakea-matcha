@@ -27,8 +27,22 @@ export function longDate(d: string) {
   return `${dayName(d)} ${n === 1 ? '1er' : n} ${monthName(d)}`;
 }
 
+/** « du 5 au 31 décembre » (ou « du 28 novembre au 5 décembre » sur deux mois) */
+export function periodLabel(start: string, end: string) {
+  const n = (d: string) => (dayNum(d) === 1 ? '1er' : String(dayNum(d)));
+  return monthName(start) === monthName(end)
+    ? `du ${n(start)} au ${n(end)} ${monthName(end)}`
+    : `du ${n(start)} ${monthName(start)} au ${n(end)} ${monthName(end)}`;
+}
+
 export function todayParis() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+}
+
+/** Jours de fermeture exceptionnelle à afficher (hors lundis), dans la période et à partir de demain. */
+export function closedDaysInRange(start: string, end: string, closed: string[] = []) {
+  const today = todayParis();
+  return closed.filter((d) => d >= start && d <= end && d > today && weekday(d) !== 1);
 }
 
 /** Jours de retrait possibles : ouverts (mar → dim), dans la période, à partir de demain. */

@@ -53,7 +53,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sales_open: true,
   page_title: 'Pâte à tartiner Matcha @Bakea',
   intro:
-    "Hey ! 🍵\n\nPour les fêtes, on lance une édition limitée de notre pâte à tartiner au matcha, préparée chez nous, rue de Lancry.\n\nPrécommandez votre pot, choisissez votre jour de retrait entre le 1er et le 20 décembre, et passez le chercher au café.",
+    "Hey ! 🍵\n\nPour les fêtes, on lance une édition limitée de notre pâte à tartiner au matcha, préparée chez nous, rue de Lancry.\n\nPrécommandez votre pot, choisissez votre jour de retrait entre le 5 et le 31 décembre, et passez le chercher au café.",
   product_name: 'Pâte à tartiner matcha',
   price_cents: 1900,
   volume: '200 g',
@@ -73,8 +73,8 @@ export const DEFAULT_SETTINGS: Settings = {
   gallery: [null, null, null],
   max_per_order: 10,
   daily_cap: 30,
-  start_date: '2026-12-01',
-  end_date: '2026-12-20',
+  start_date: '2026-12-05',
+  end_date: '2026-12-31',
   closed_dates: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'],
 };
 

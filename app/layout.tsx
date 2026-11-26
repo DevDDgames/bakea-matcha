@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { SITE_URL as SITE } from '@/lib/site';
 const TITLE = 'Pâte à tartiner matcha en précommande · Bakea, Paris 10e';
 const DESCRIPTION =
-  'Précommandez la pâte à tartiner au matcha de Bakea, coffee shop à impact positif du 10e : 19 € le pot de 200 g, à retirer au 3 rue de Lancry, Paris, du 1er au 20 décembre.';
+  'Précommandez la pâte à tartiner au matcha de Bakea, coffee shop à impact positif du 10e : 19 € le pot de 200 g, à retirer au 3 rue de Lancry, Paris, du 5 au 31 décembre.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

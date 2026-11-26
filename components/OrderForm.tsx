@@ -25,7 +25,7 @@ function PayLogos() {
   );
 }
 
-export type DayOption = { date: string; hours: string; remaining: number };
+export type DayOption = { date: string; hours: string; remaining: number; closed?: boolean };
 
 export default function OrderForm(props: {
   productName: string;
@@ -78,7 +78,7 @@ export default function OrderForm(props: {
     }
   }
 
-  if (!days.length) return <p style={{ margin: 0 }}>Plus aucune date de retrait disponible. Merci pour votre enthousiasme ! 💚</p>;
+  if (!days.some((d) => !d.closed)) return <p style={{ margin: 0 }}>Plus aucune date de retrait disponible. Merci pour votre enthousiasme ! 💚</p>;
 
   return (
     <form onSubmit={submit} noValidate>
@@ -103,10 +103,10 @@ export default function OrderForm(props: {
             style={{ gridColumnStart: colOf(d.date) }}
             disabled={d.remaining <= 0}
             onClick={() => pickDay(d)}
-            title={d.remaining <= 0 ? 'Complet' : `${longDate(d.date)} · ${d.hours}`}
+            title={d.closed ? 'Café fermé' : d.remaining <= 0 ? 'Complet' : `${longDate(d.date)} · ${d.hours}`}
           >
             <span className="d2">{dayNum(d.date)}</span>
-            {d.remaining <= 0 && <span className="d3">complet</span>}
+            {d.remaining <= 0 && <span className="d3">{d.closed ? 'fermé' : 'complet'}</span>}
           </button>
         ))}
       </div>

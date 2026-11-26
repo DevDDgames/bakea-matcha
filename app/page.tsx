@@ -1,6 +1,6 @@
 import { getReserved, getSettings } from '@/lib/supabase-server';
 import { SITE_URL } from '@/lib/site';
-import { dayNum, euros, longDate, monthName, OPENING_HOURS, pickupDays, weekday } from '@/lib/dates';
+import { closedDaysInRange, periodLabel, dayNum, euros, monthName, OPENING_HOURS, pickupDays, weekday } from '@/lib/dates';
 import { SHOP } from '@/lib/types';
 import CoverArt from '@/components/CoverArt';
 import OrderForm, { DayOption } from '@/components/OrderForm';
@@ -10,11 +10,15 @@ export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const [s, reserved] = await Promise.all([getSettings(), getReserved()]);
-  const days: DayOption[] = pickupDays(s.start_date, s.end_date, s.closed_dates).map((d) => ({
+  const openDays: DayOption[] = pickupDays(s.start_date, s.end_date, s.closed_dates).map((d) => ({
     date: d,
     hours: OPENING_HOURS[weekday(d)],
     remaining: Math.max(0, s.daily_cap - (reserved[d] ?? 0)),
   }));
+  const days: DayOption[] = [
+    ...openDays,
+    ...closedDaysInRange(s.start_date, s.end_date, s.closed_dates).map((d) => ({ date: d, hours: '', remaining: 0, closed: true })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
   const photos = s.gallery;
   const hasPhotos = photos.some(Boolean);
   const [titleMain, titleAt] = s.page_title.split('@');
@@ -94,7 +98,7 @@ export default async function Home() {
             <div className="cal"><span>{monthName(s.start_date).slice(0, 3).toUpperCase()}.</span><span>{dayNum(s.start_date)}→{dayNum(s.end_date)}</span></div>
           </div>
           <div className="meta-text">
-            <strong>Retrait du {longDate(s.start_date).replace(/^\S+ /, '')} au {longDate(s.end_date)}</strong>
+            <strong>Retrait {periodLabel(s.start_date, s.end_date)}</strong>
             <span>Du mardi au dimanche, aux horaires du café · {SHOP.closure.replace('Café fermé', 'fermé')}</span>
           </div>
         </div>

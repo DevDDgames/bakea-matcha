@@ -16,3 +16,10 @@ set closed_dates = array(
   select distinct d from unnest(closed_dates || '{2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27}'::date[]) as d order by d
 )
 where id = 1;
+
+-- 4) Période de retrait : du 5 au 31 décembre
+update public.settings
+set start_date = '2026-12-05',
+    end_date = '2026-12-31',
+    intro = replace(intro, 'entre le 1er et le 20 décembre', 'entre le 5 et le 31 décembre')
+where id = 1;
