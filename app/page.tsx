@@ -112,6 +112,9 @@ export default async function Home() {
           </div>
         </a>
 
+        </div>
+
+        <div className="o-4">
         <div className="card" id="commander">
           <div className="card-head">Précommande</div>
           <div className="card-body">
@@ -153,7 +156,7 @@ export default async function Home() {
           </div>
         )}
 
-        <div className="section o-6">
+        <div className="section o-7">
           <h2>Fiche produit</h2>
           <table className="spec">
             <tbody>
@@ -174,7 +177,20 @@ export default async function Home() {
           </div>
         </div>
 
-        <div className="side-section o-7">
+        <div className="section o-6">
+          <h2>Photos</h2>
+          <div className="gallery">
+            {photos.map((url, i) =>
+              url ? (
+                <div className="ph filled" key={i}><img src={url} alt={`${s.product_name} — photo ${i + 1}`} /></div>
+              ) : (
+                <div className="ph" key={i}>{hasPhotos ? '' : `Photo ${i + 1}`}</div>
+              ),
+            )}
+          </div>
+        </div>
+
+        <div className="side-section o-8">
           <h3>Retrait en boutique</h3>
           <p>
             {SHOP.address}, {SHOP.city}
@@ -195,23 +211,10 @@ export default async function Home() {
           </p>
         </div>
 
-        <div className="tags o-8">
+        <div className="tags o-9">
           <span className="tag"># Matcha</span>
           <span className="tag"># Édition Noël</span>
           <span className="tag"># Fait maison</span>
-        </div>
-
-        <div className="section o-4">
-          <h2>Photos</h2>
-          <div className="gallery">
-            {photos.map((url, i) =>
-              url ? (
-                <div className="ph filled" key={i}><img src={url} alt={`${s.product_name} — photo ${i + 1}`} /></div>
-              ) : (
-                <div className="ph" key={i}>{hasPhotos ? '' : `Photo ${i + 1}`}</div>
-              ),
-            )}
-          </div>
         </div>
       </aside>
 
