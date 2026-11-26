@@ -71,6 +71,17 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error(e);
     await db().from('orders').update({ status: 'annule', note: 'Erreur création paiement' }).eq('id', order.id);
-    return NextResponse.json({ error: 'Le paiement est indisponible pour le moment, réessayez.' }, { status: 502 });
+    return NextResponse.json({ error: `Le paiement est indisponible pour le moment, réessayez. (${paymentErrorHint(e)})` }, { status: 502 });
   }
+}
+
+// Raison courte et sans donnée sensible, affichée au client pour aider au diagnostic.
+function paymentErrorHint(e: unknown) {
+  const err = e as { type?: string; code?: string; message?: string };
+  if (err?.message?.includes('STRIPE_SECRET_KEY')) return 'clé Stripe manquante';
+  if (err?.type === 'StripeAuthenticationError') return 'clé Stripe invalide';
+  if (err?.type === 'StripePermissionError') return 'clé Stripe sans permission';
+  if (err?.type === 'StripeConnectionError') return 'Stripe injoignable';
+  if (err?.type === 'StripeInvalidRequestError') return `Stripe : ${err.code || 'requête refusée'}`;
+  return err?.type || err?.code || 'erreur inconnue';
 }
