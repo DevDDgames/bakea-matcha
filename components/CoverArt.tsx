@@ -18,7 +18,7 @@ export default function CoverArt() {
         <path d="M-70 -6 q35 -16 70 0 t70 0 v70 q0 22 -22 22 h-96 q-22 0 -22 -22z" fill="#7d9b3c" />
         <rect x="-52" y="4" width="104" height="58" rx="10" fill="#fffaf0" stroke="#2a1d12" strokeWidth="3" />
         <text x="0" y="30" textAnchor="middle" fontFamily="Fraunces, Georgia, serif" fontWeight="800" fontSize="20" fill="#2a1d12">matcha</text>
-        <text x="0" y="50" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="600" fontSize="11" fill="#ff4a1c" letterSpacing="1">200 ML</text>
+        <text x="0" y="50" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="600" fontSize="11" fill="#ff4a1c" letterSpacing="1">200 G</text>
         {/* petit visage façon doodle */}
         <circle cx="-32" cy="-18" r="3.5" fill="#2a1d12" />
         <circle cx="32" cy="-18" r="3.5" fill="#2a1d12" />

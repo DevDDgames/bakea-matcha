@@ -95,7 +95,7 @@ export default async function Home() {
           </div>
           <div className="meta-text">
             <strong>Retrait du {longDate(s.start_date).replace(/^\S+ /, '')} au {longDate(s.end_date)}</strong>
-            <span>Du mardi au dimanche, aux horaires du café</span>
+            <span>Du mardi au dimanche, aux horaires du café · {SHOP.closure.replace('Café fermé', 'fermé')}</span>
           </div>
         </div>
         <div className="meta">
@@ -134,7 +134,22 @@ export default async function Home() {
 
         </div>
 
-        <div className="section o-5">
+        {(s.description || s.tasting) && (
+          <div className="section o-5">
+            <h2>Le produit</h2>
+            <div className="prose">
+              {s.description && s.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+            </div>
+            {s.tasting && (
+              <div className="tip">
+                <strong>Conseil de dégustation</strong>
+                <p>{s.tasting}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="section o-6">
           <h2>Fiche produit</h2>
           <table className="spec">
             <tbody>
@@ -148,7 +163,14 @@ export default async function Home() {
       </section>
 
       <aside className="side side-bottom">
-        <div className="side-section o-6">
+        <div className="section o-3">
+          <h2>À propos</h2>
+          <div className="prose">
+            {s.intro.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+        </div>
+
+        <div className="side-section o-7">
           <h3>Retrait en boutique</h3>
           <p>
             {SHOP.address}, {SHOP.city}
@@ -159,22 +181,16 @@ export default async function Home() {
             <br />
             Fermé le lundi
             <br />
+            <span className="closure">{SHOP.closure}</span>
+            <br />
             <a href={SHOP.maps} target="_blank" rel="noopener noreferrer" className="maps-link">Ouvrir dans Maps ↗</a>
           </p>
         </div>
 
-        <div className="tags o-7">
+        <div className="tags o-8">
           <span className="tag"># Matcha</span>
           <span className="tag"># Édition Noël</span>
           <span className="tag"># Fait maison</span>
-        </div>
-
-        <div className="section o-3">
-          <h2>À propos</h2>
-          <div className="prose">
-            {s.intro.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
-            {s.description && <p>{s.description}</p>}
-          </div>
         </div>
 
         <div className="section o-4">

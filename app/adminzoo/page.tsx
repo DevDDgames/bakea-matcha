@@ -290,10 +290,12 @@ function Content() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
   const [uploading, setUploading] = useState('');
+  const [hasTasting, setHasTasting] = useState(true);
 
   useEffect(() => {
     browserDb().from('settings').select('*').eq('id', 1).single().then(({ data }) => {
       const g = Array.isArray(data?.gallery) ? data.gallery : [];
+      setHasTasting(!!data && 'tasting' in data); // colonne ajoutée par la migration du 26/11
       setS({ ...DEFAULT_SETTINGS, ...(data ?? {}), gallery: [0, 1, 2].map((i) => g[i] ?? null) });
     });
   }, []);
@@ -322,7 +324,7 @@ function Content() {
       sales_open: s!.sales_open, page_title: s!.page_title, intro: s!.intro, product_name: s!.product_name,
       price_cents: s!.price_cents, volume: s!.volume, description: s!.description, ingredients: s!.ingredients,
       allergens: s!.allergens, conservation: s!.conservation, best_before: s!.best_before, origin: s!.origin,
-      producer: s!.producer, product_image_url: s!.product_image_url, gallery: s!.gallery,
+      producer: s!.producer, ...(hasTasting ? { tasting: s!.tasting } : {}), product_image_url: s!.product_image_url, gallery: s!.gallery,
       max_per_order: s!.max_per_order, daily_cap: s!.daily_cap, start_date: s!.start_date, end_date: s!.end_date,
       closed_dates: s!.closed_dates, updated_at: new Date().toISOString(),
     }).eq('id', 1);
@@ -403,7 +405,8 @@ function Content() {
           <div className="hint">Les lundis sont toujours fermés. Format AAAA-MM-JJ, séparés par des virgules.</div>
         </div>
         {Field({ k: 'intro', label: 'Texte « À propos »', area: true, hint: 'Ligne vide = nouveau paragraphe.' })}
-        {Field({ k: 'description', label: 'Description du produit', area: true })}
+        {Field({ k: 'description', label: 'Description du produit (section « Le produit »)', area: true })}
+        {Field({ k: 'tasting', label: 'Conseil de dégustation', area: true })}
         {Field({ k: 'ingredients', label: 'Ingrédients (obligatoire)', area: true, hint: 'Par ordre décroissant de poids, avec le % des ingrédients mis en avant (ex. matcha).' })}
         {Field({ k: 'allergens', label: 'Allergènes (obligatoire)', area: true })}
         {Field({ k: 'conservation', label: 'Conservation', area: true })}

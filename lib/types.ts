@@ -6,6 +6,7 @@ export type Settings = {
   price_cents: number;
   volume: string;
   description: string;
+  tasting: string;
   ingredients: string;
   allergens: string;
   conservation: string;
@@ -55,9 +56,11 @@ export const DEFAULT_SETTINGS: Settings = {
     "Hey ! 🍵\n\nPour les fêtes, on lance une édition limitée de notre pâte à tartiner au matcha, préparée chez nous, rue de Lancry.\n\nPrécommandez votre pot, choisissez votre jour de retrait entre le 1er et le 20 décembre, et passez le chercher au café.",
   product_name: 'Pâte à tartiner matcha',
   price_cents: 1900,
-  volume: '200 ml',
+  volume: '200 g',
   description:
     'Une pâte à tartiner onctueuse au matcha japonais et au chocolat blanc, avec une pointe de fleur de sel. Douce, végétale, légèrement amère : parfaite sur une tartine, une crêpe, ou directement à la cuillère. [TEXTE À ADAPTER]',
+  tasting:
+    'Le chocolat blanc donne à cette pâte à tartiner une texture qui évolue en fonction de la température ambiante. Pour la rendre plus liquide, placez simplement le pot près d’une source de chaleur douce : sur un radiateur quelques minutes ou dans un bain-marie tiède.',
   ingredients:
     "Chocolat blanc 45 % (sucre, beurre de cacao, lait entier en poudre, émulsifiant : lécithine de tournesol, arôme naturel de vanille), purée d'amande blanche 30 %, huile de tournesol, sucre, matcha 4 %, fleur de sel. [À VÉRIFIER AVEC LA RECETTE]",
   allergens: 'Lait, fruits à coque (amande). Fabriqué dans un atelier qui utilise aussi : gluten, œufs, autres fruits à coque. [À VÉRIFIER]',
@@ -72,7 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   daily_cap: 30,
   start_date: '2026-12-01',
   end_date: '2026-12-20',
-  closed_dates: [],
+  closed_dates: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'],
 };
 
 export const SHOP = {
@@ -80,5 +83,6 @@ export const SHOP = {
   address: '3 rue de Lancry',
   city: '75010 Paris',
   instagram: 'https://www.instagram.com/bakea.coffee',
+  closure: 'Café fermé du 21 au 27 décembre inclus',
   maps: 'https://www.google.com/maps/search/?api=1&query=Bakea+3+rue+de+Lancry+75010+Paris',
 };

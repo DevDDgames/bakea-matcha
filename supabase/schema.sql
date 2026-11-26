@@ -22,8 +22,9 @@ create table if not exists public.settings (
   intro text not null default '',
   product_name text not null default 'Pâte à tartiner matcha',
   price_cents int not null default 1900 check (price_cents >= 50),
-  volume text not null default '200 ml',
+  volume text not null default '200 g',
   description text not null default '',
+  tasting text not null default '',
   ingredients text not null default '',
   allergens text not null default '',
   conservation text not null default '',
@@ -36,7 +37,7 @@ create table if not exists public.settings (
   daily_cap int not null default 30 check (daily_cap >= 0),
   start_date date not null default '2026-12-01',
   end_date date not null default '2026-12-20',
-  closed_dates date[] not null default '{}',
+  closed_dates date[] not null default '{2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27}',
   updated_at timestamptz not null default now()
 );
 
