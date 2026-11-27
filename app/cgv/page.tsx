@@ -15,7 +15,7 @@ export default function Page() {
       <h2>2. Produits et prix</h2>
       <p>
         Les caractéristiques (ingrédients, allergènes, contenance, conservation) et le prix sont indiqués sur la page de
-        commande. Les prix sont en euros TTC. Maximum 10 pots par commande, dans la limite des stocks.
+        commande. Les prix sont en euros TTC. Maximum 10 pots par commande, dans la limite des stocks. Les commandes se font au moins 48 h avant le jour de retrait choisi.
       </p>
 
       <h2>3. Commande et paiement</h2>

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db, getReserved, getSettings, supabaseConfigured } from '@/lib/supabase-server';
-import { canChange, deadlineLabel, longDate, pickupDays } from '@/lib/dates';
+import { canChange, canOrder, deadlineLabel, longDate, pickupDays } from '@/lib/dates';
 import { sendConfirmation } from '@/lib/mail';
 import { Order } from '@/lib/types';
 
@@ -20,7 +20,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (date === order.pickup_date) return NextResponse.json({ order });
 
   const s = await getSettings();
-  if (!pickupDays(s.start_date, s.end_date, s.closed_dates).includes(date) || !canChange(date))
+  if (!pickupDays(s.start_date, s.end_date, s.closed_dates).includes(date) || !canOrder(date))
     return NextResponse.json({ error: "Ce jour n'est pas disponible." }, { status: 400 });
   const reserved = await getReserved();
   if ((reserved[date] ?? 0) + order.quantity > s.daily_cap)

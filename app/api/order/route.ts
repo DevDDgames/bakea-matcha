@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db, getSettings, supabaseConfigured } from '@/lib/supabase-server';
 import { createCheckout, stripeConfigured } from '@/lib/stripe';
-import { longDate } from '@/lib/dates';
+import { canOrder, longDate } from '@/lib/dates';
 import { orderRef } from '@/lib/dates';
 import { Order } from '@/lib/types';
 
@@ -33,6 +33,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Adresse email invalide.' }, { status: 400 });
   if (!Number.isInteger(quantity) || quantity < 1) return NextResponse.json({ error: ERRORS.BAD_QUANTITY }, { status: 400 });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(pickupDate)) return NextResponse.json({ error: ERRORS.BAD_DATE }, { status: 400 });
+  if (!canOrder(pickupDate))
+    return NextResponse.json({ error: 'Les commandes se font au moins 48 h avant le jour de retrait. Choisissez une date plus tardive.' }, { status: 400 });
   if (b.acceptCgv !== true) return NextResponse.json({ error: 'Merci d’accepter les CGV.' }, { status: 400 });
 
   // 1) Création atomique (stock vérifié en base)

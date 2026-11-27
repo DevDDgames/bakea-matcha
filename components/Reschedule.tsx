@@ -36,7 +36,7 @@ export default function Reschedule(props: { orderId: string; current: string; de
   return (
     <div className="reschedule">
       <p className="reschedule-note">
-        <strong>Un imprévu ?</strong> Vous pouvez changer de jour de retrait jusqu’au <strong>{deadline}</strong>.
+        <strong>Un imprévu ?</strong> Vous pouvez changer de jour de retrait jusqu’au <strong>{deadline}</strong>. La nouvelle date doit être au moins 48 h après aujourd’hui.
       </p>
       {!open ? (
         <button type="button" className="small-btn" onClick={() => setOpen(true)}>Modifier ma date de retrait</button>

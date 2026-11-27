@@ -104,7 +104,7 @@ begin
   if p_pickup_date < s.start_date or p_pickup_date > s.end_date
      or extract(isodow from p_pickup_date) = 1
      or p_pickup_date = any (s.closed_dates)
-     or p_pickup_date <= (now() at time zone 'Europe/Paris')::date then
+     or p_pickup_date < (now() at time zone 'Europe/Paris')::date + 2 then
     raise exception 'BAD_DATE';
   end if;
   select coalesce(sum(reserved), 0) into taken from public.reserved_by_day() r where r.pickup_date = p_pickup_date;

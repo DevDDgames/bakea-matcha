@@ -54,6 +54,11 @@ export function addDays(d: string, n: number) {
 /** Limite pour modifier un retrait : 24 h avant l'ouverture du café le jour du retrait. */
 export const changeDeadline = (pickup: string) => `${addDays(pickup, -1)}T${OPENING_START[weekday(pickup)] ?? '09:00'}`;
 export const canChange = (pickup: string) => nowParis() < changeDeadline(pickup);
+
+/** Délai de commande : au moins 48 h avant l'ouverture du café le jour du retrait. */
+export const ORDER_LEAD_DAYS = 2;
+export const orderDeadline = (pickup: string) => `${addDays(pickup, -ORDER_LEAD_DAYS)}T${OPENING_START[weekday(pickup)] ?? '09:00'}`;
+export const canOrder = (pickup: string) => nowParis() < orderDeadline(pickup);
 /** « vendredi 4 décembre à 10h » */
 export function deadlineLabel(pickup: string) {
   const [h, m] = (OPENING_START[weekday(pickup)] ?? '09:00').split(':');
@@ -64,19 +69,17 @@ export function todayParis() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 }
 
-/** Jours de fermeture exceptionnelle à afficher (hors lundis), dans la période et à partir de demain. */
+/** Jours de fermeture exceptionnelle à afficher (hors lundis), dans la période, encore à venir. */
 export function closedDaysInRange(start: string, end: string, closed: string[] = []) {
-  const today = todayParis();
-  return closed.filter((d) => d >= start && d <= end && d > today && weekday(d) !== 1);
+  return closed.filter((d) => d >= start && d <= end && canOrder(d) && weekday(d) !== 1);
 }
 
-/** Jours de retrait possibles : ouverts (mar → dim), dans la période, à partir de demain. */
+/** Jours de retrait possibles : ouverts (mar → dim), dans la période, commandables (48 h avant). */
 export function pickupDays(start: string, end: string, closed: string[] = []) {
-  const today = todayParis();
   const out: string[] = [];
   for (let d = parse(start); fmt(d) <= end; d.setUTCDate(d.getUTCDate() + 1)) {
     const s = fmt(d);
-    if (d.getUTCDay() === 1 || closed.includes(s) || s <= today) continue;
+    if (d.getUTCDay() === 1 || closed.includes(s) || !canOrder(s)) continue;
     out.push(s);
   }
   return out;

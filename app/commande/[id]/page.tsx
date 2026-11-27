@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { syncPayment } from '@/lib/orders';
 import { getReserved, getSettings, supabaseConfigured } from '@/lib/supabase-server';
 import Reschedule from '@/components/Reschedule';
-import { canChange, deadlineLabel, euros, longDate, OPENING_HOURS, orderRef, pickupDays, weekday } from '@/lib/dates';
+import { canChange, canOrder, deadlineLabel, euros, longDate, OPENING_HOURS, orderRef, pickupDays, weekday } from '@/lib/dates';
 import { SHOP } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -78,6 +78,6 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 async function rescheduleDays(s: Awaited<ReturnType<typeof getSettings>>, qty: number) {
   const reserved = await getReserved();
   return pickupDays(s.start_date, s.end_date, s.closed_dates)
-    .filter(canChange)
+    .filter(canOrder)
     .map((d) => ({ date: d, hours: OPENING_HOURS[weekday(d)], available: (reserved[d] ?? 0) + qty <= s.daily_cap }));
 }
