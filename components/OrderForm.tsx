@@ -115,7 +115,7 @@ export default function OrderForm(props: {
         {selected ? `Retrait le ${longDate(selected.date)}, entre ${selected.hours}` + (selected.remaining <= 10 ? ` · plus que ${selected.remaining} pot${selected.remaining > 1 ? 's' : ''}` : '') : ''}
       </div>
 
-      <p className="change-note">Commande au moins 48 h avant le retrait. Un imprévu ? Vous pourrez changer de jour jusqu’à 24 h avant, grâce au lien reçu par mail.</p>
+      <p className="change-note">Commande au moins 48 h avant le retrait. Un imprévu ? Vous pourrez changer de jour jusqu’à 48 h avant, grâce au lien reçu par mail.</p>
 
       <span className="label">2. Quantité</span>
       <div style={{ display: 'flex', alignItems: 'center' }}>

@@ -6,7 +6,7 @@ import { Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-// Le client change lui-même son jour de retrait (lien reçu par mail), jusqu'à 24 h avant.
+// Le client change lui-même son jour de retrait (lien reçu par mail), jusqu'à 48 h avant.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!supabaseConfigured() || !/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'Commande introuvable.' }, { status: 404 });
