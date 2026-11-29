@@ -20,7 +20,7 @@ export function confirmationEmail(o: Order, productName: string, siteUrl: string
   const manageUrl = `${siteUrl}/commande/${o.id}`;
   const deadline = deadlineLabel(o.pickup_date);
   const subject = opts.updated
-    ? `Bakea : nouvelle date de retrait le ${date}`
+    ? `Nouvelle date de retrait : ${date} (Bakea)`
     : `Votre précommande Bakea : retrait le ${date}`;
 
   const text = `Bonjour ${o.first_name},
