@@ -1,6 +1,6 @@
 import { COMPANY as C } from '@/lib/company';
 
-export const metadata = { title: 'Confidentialité · Bakea' };
+export const metadata = { title: 'Confidentialité' };
 
 export default function Page() {
   return (

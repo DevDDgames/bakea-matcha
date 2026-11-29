@@ -1,5 +1,5 @@
 -- =====================================================================
--- Bakea · Précommande pâte à tartiner matcha
+-- Bakea : précommande pâte à tartiner matcha
 -- À exécuter une fois dans Supabase > SQL Editor > New query > Run
 -- =====================================================================
 

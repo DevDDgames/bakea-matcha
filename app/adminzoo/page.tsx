@@ -383,7 +383,7 @@ function Content() {
               <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0], slot)} />
             </label>
             {url && (
-              <> · <button className="link-btn" onClick={() => (slot === 'cover' ? set('product_image_url', null) : set('gallery', s.gallery.map((g, i) => (i === slot ? null : g))))}>Retirer</button></>
+              <><br /><button className="link-btn" onClick={() => (slot === 'cover' ? set('product_image_url', null) : set('gallery', s.gallery.map((g, i) => (i === slot ? null : g))))}>Retirer</button></>
             )}
           </div>
         ))}

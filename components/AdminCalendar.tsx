@@ -84,7 +84,7 @@ export default function AdminCalendar(props: {
           </div>
         );
       })}
-      <p className="acal-legend">Chiffre = pots à remettre · ✓ = tout remis · touchez un jour pour voir ses retraits</p>
+      <p className="acal-legend">Chiffre = pots à remettre, ✓ = tout remis. Touchez un jour pour voir ses retraits.</p>
     </div>
   );
 }

@@ -26,7 +26,7 @@ export default function PickupList(props: {
           <h2>{isToday ? 'Retraits du jour' : 'Retraits du'} <span>{longDate(day)}</span></h2>
           <p>
             {list.length
-              ? <><b>{pots(left)} pot{pots(left) > 1 ? 's' : ''} à remettre</b> · {list.length - left.length}/{list.length} déjà passé{list.length - left.length > 1 ? 's' : ''}</>
+              ? <><b>{pots(left)} pot{pots(left) > 1 ? 's' : ''} à remettre</b>, {list.length - left.length}/{list.length} déjà passé{list.length - left.length > 1 ? 's' : ''}</>
               : 'Aucun retrait prévu ce jour-là.'}
           </p>
         </div>

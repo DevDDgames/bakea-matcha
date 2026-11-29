@@ -218,7 +218,7 @@ export default async function Home() {
         </div>
       </aside>
 
-      {s.sales_open && days.some((d) => d.remaining > 0) && <MobileCta label={`Précommander · ${euros(s.price_cents)}`} />}
+      {s.sales_open && days.some((d) => d.remaining > 0) && <MobileCta label={`Précommander pour ${euros(s.price_cents)}`} />}
     </main>
   );
 }

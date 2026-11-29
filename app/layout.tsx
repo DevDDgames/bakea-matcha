@@ -3,13 +3,13 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 
 import { SITE_URL as SITE } from '@/lib/site';
-const TITLE = 'Pâte à tartiner matcha en précommande · Bakea, Paris 10e';
+const TITLE = 'Pâte à tartiner matcha en précommande chez Bakea, Paris 10e';
 const DESCRIPTION =
   'Précommandez la pâte à tartiner au matcha de Bakea, coffee shop à impact positif du 10e : 19 € le pot de 200 g, à retirer au 3 rue de Lancry, Paris, du 5 au 31 décembre.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: TITLE, template: '%s · Bakea' },
+  title: { default: TITLE, template: '%s – Bakea' },
   description: DESCRIPTION,
   applicationName: 'Bakea',
   keywords: ['pâte à tartiner matcha', 'matcha Paris', 'Bakea', 'coffee shop Paris 10', 'rue de Lancry', 'cadeau Noël Paris', 'précommande'],
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         {children}
         <footer className="footer">
-          <span>© Bakea · Coffee shop à impact positif</span>
+          <span>© Bakea, coffee shop à impact positif</span>
           <Link href="/cgv">CGV</Link>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/confidentialite">Confidentialité</Link>

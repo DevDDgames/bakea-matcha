@@ -1,7 +1,7 @@
 import { COMPANY as C } from '@/lib/company';
 import Todo from '@/components/Todo';
 
-export const metadata = { title: 'Mentions légales · Bakea' };
+export const metadata = { title: 'Mentions légales' };
 
 export default function Page() {
   return (
@@ -12,7 +12,8 @@ export default function Page() {
       <p>
         {C.name}, {C.form} au capital de {C.capital ? `${C.capital} €` : <Todo>montant</Todo>}<br />
         {C.address}<br />
-        {C.rcs} · SIRET {C.siret}<br />
+        {C.rcs}<br />
+        SIRET {C.siret}<br />
         TVA intracommunautaire : {C.vat}<br />
         Directrice de la publication : {C.publisher}<br />
         Contact : <a href={`mailto:${C.email}`}>{C.email}</a>

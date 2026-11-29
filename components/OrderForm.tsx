@@ -103,7 +103,7 @@ export default function OrderForm(props: {
             style={{ gridColumnStart: colOf(d.date) }}
             disabled={d.remaining <= 0}
             onClick={() => pickDay(d)}
-            title={d.closed ? 'Café fermé' : d.remaining <= 0 ? 'Complet' : `${longDate(d.date)} · ${d.hours}`}
+            title={d.closed ? 'Café fermé' : d.remaining <= 0 ? 'Complet' : `${longDate(d.date)} (${d.hours})`}
           >
             <span className="d2">{dayNum(d.date)}</span>
             {d.remaining <= 0 && <span className="d3">{d.closed ? 'fermé' : 'complet'}</span>}
@@ -112,7 +112,7 @@ export default function OrderForm(props: {
       </div>
       <div className="day-info">
         {!selected ? <span style={{ color: 'var(--muted)' }}>Choisissez votre jour de retrait</span> : null}
-        {selected ? `Retrait le ${longDate(selected.date)}, entre ${selected.hours}` + (selected.remaining <= 10 ? ` · plus que ${selected.remaining} pot${selected.remaining > 1 ? 's' : ''}` : '') : ''}
+        {selected ? `Retrait le ${longDate(selected.date)}, entre ${selected.hours}` + (selected.remaining <= 10 ? `, plus que ${selected.remaining} pot${selected.remaining > 1 ? 's' : ''}` : '') : ''}
       </div>
 
       <p className="change-note">Commande au moins 48 h avant le retrait. Un imprévu ? Vous pourrez changer de jour jusqu’à 48 h avant, grâce au lien reçu par mail.</p>

@@ -1,13 +1,13 @@
 import { COMPANY as C } from '@/lib/company';
 import Todo from '@/components/Todo';
 
-export const metadata = { title: 'Conditions générales de vente · Bakea' };
+export const metadata = { title: 'Conditions générales de vente' };
 
 export default function Page() {
   return (
     <main className="narrow">
       <h1>Conditions générales de vente</h1>
-      <p><i>Précommandes en ligne · version du 14 novembre 2026</i></p>
+      <p><i>Précommandes en ligne, version du 14 novembre 2026</i></p>
 
       <h2>1. Vendeur</h2>
       <p>{C.name}, {C.form}, {C.address} — {C.rcs} — <a href={`mailto:${C.email}`}>{C.email}</a>.</p>
