@@ -1,5 +1,4 @@
 import { COMPANY as C } from '@/lib/company';
-import Todo from '@/components/Todo';
 
 export const metadata = { title: 'Conditions générales de vente' };
 
@@ -41,12 +40,12 @@ export default function Page() {
         pas (art. L.221-28 du Code de la consommation).
       </p>
 
-      <h2>6. Réclamation et médiation</h2>
+      <h2>6. Réclamation</h2>
       <p>
         Un problème avec votre produit ? Signalez-le au café ou par email : il sera échangé ou remboursé. Les garanties
-        légales de conformité s’appliquent. En cas de litige non résolu, vous pouvez saisir gratuitement le médiateur de la
-        consommation :{' '}
-        {C.mediator.name ? <a href={C.mediator.url}>{C.mediator.name}</a> : <Todo>nom et site du médiateur</Todo>}. Droit français applicable.
+        légales de conformité s’appliquent. En cas de litige, nous cherchons avant tout une solution à l’amiable.
+        {C.mediator.name && <> Vous pouvez aussi saisir gratuitement le médiateur de la consommation : <a href={C.mediator.url}>{C.mediator.name}</a>.</>}
+        {' '}Droit français applicable.
       </p>
     </main>
   );
