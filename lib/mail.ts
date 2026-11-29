@@ -107,7 +107,7 @@ export function adminEmail(o: Order, productName: string, siteUrl: string, opts:
   const pots = `${o.quantity} pot${o.quantity > 1 ? 's' : ''}`;
   const subject = opts.movedFrom
     ? `📅 Retrait déplacé : ${name} · ${longDate(opts.movedFrom)} → ${date}`
-    : `🛒 Nouvelle commande : ${name} · ${pots} · ${date}`;
+    : `🛒 +${euros(o.amount_cents)} : t’es riche ma belle ! ${name} · ${pots} · ${date}`;
   const lines: [string, string][] = [
     ['Client', name],
     ['Email', o.email],
@@ -116,7 +116,7 @@ export function adminEmail(o: Order, productName: string, siteUrl: string, opts:
     ...(opts.movedFrom ? ([['Ancienne date', longDate(opts.movedFrom)]] as [string, string][]) : []),
     ['Retrait', `${date}, ${OPENING_HOURS[weekday(o.pickup_date)]}`],
   ];
-  const text = `${opts.movedFrom ? 'Un client a changé sa date de retrait.' : 'Nouvelle précommande payée !'}
+  const text = `${opts.movedFrom ? 'Un client a changé sa date de retrait.' : `Nouvelle précommande payée : +${euros(o.amount_cents)}, t’es riche ma belle ! 💸`}
 
 ${lines.map(([k, v]) => `${k} : ${v}`).join('\n')}
 
@@ -126,6 +126,7 @@ Toutes les commandes : ${siteUrl}/adminzoo`;
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fffaf0;border-radius:16px;border:1px solid #eadfcb">
 <tr><td style="padding:22px 24px 6px">
   <div style="font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${opts.movedFrom ? '#5f7f2c' : '#ff4a1c'}">${opts.movedFrom ? 'Retrait déplacé' : 'Nouvelle commande'}</div>
+  ${opts.movedFrom ? '' : `<div style="margin-top:8px;font-family:Georgia,serif;font-style:italic;font-size:20px;color:#ff4a1c">+${euros(o.amount_cents)}, t’es riche ma belle ! 💸</div>`}
   <h1 style="font-family:Georgia,serif;font-size:24px;margin:6px 0 4px">${esc(name)}</h1>
   <p style="margin:0;font-size:15px;color:#4b3b2b">${pots} · retrait le <strong>${date}</strong></p>
 </td></tr>
