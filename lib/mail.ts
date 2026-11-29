@@ -20,8 +20,8 @@ export function confirmationEmail(o: Order, productName: string, siteUrl: string
   const manageUrl = `${siteUrl}/commande/${o.id}`;
   const deadline = deadlineLabel(o.pickup_date);
   const subject = opts.updated
-    ? `Nouvelle date de retrait : ${date} 🍵`
-    : `Votre précommande Bakea — retrait le ${date} 🍵`;
+    ? `Bakea : nouvelle date de retrait le ${date}`
+    : `Votre précommande Bakea : retrait le ${date}`;
 
   const text = `Bonjour ${o.first_name},
 
@@ -50,7 +50,7 @@ ${siteUrl}`;
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe1;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffaf0;border-radius:20px;overflow:hidden;border:1px solid #eadfcb">
 <tr><td style="padding:28px 28px 8px;text-align:center">
-  <img src="${siteUrl}/logo.png" width="130" alt="bakea" style="display:inline-block;width:130px;height:auto;border:0">
+  <div style="font-family:Arial Black,Arial,Helvetica,sans-serif;font-weight:900;font-size:38px;letter-spacing:-1px;color:#2a1d12;line-height:1">bakea</div>
   <div style="font-family:Georgia,serif;font-style:italic;color:#ff4a1c;font-size:16px;margin-top:6px">Coffee shop à impact positif</div>
 </td></tr>
 <tr><td style="padding:16px 28px 0">
