@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { browserDb } from '@/lib/supabase-browser';
-import { euros, longDate, orderRef } from '@/lib/dates';
+import AdminCalendar, { DayStat } from '@/components/AdminCalendar';
+import PickupList from '@/components/PickupList';
+import { euros, longDate, orderRef, todayParis } from '@/lib/dates';
 import { DEFAULT_SETTINGS, Order, OrderStatus, Settings, STATUS_LABEL } from '@/lib/types';
 
 const configured = !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -113,26 +115,44 @@ function Orders({ session }: { session: Session }) {
   const [day, setDay] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'pickup_date', dir: 1 });
   const [busy, setBusy] = useState('');
+  const [cal, setCal] = useState({ start: DEFAULT_SETTINGS.start_date, end: DEFAULT_SETTINGS.end_date, closed: DEFAULT_SETTINGS.closed_dates, cap: DEFAULT_SETTINGS.daily_cap });
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data } = await browserDb().from('orders').select('*').order('created_at', { ascending: false });
+    const [{ data }, { data: st }] = await Promise.all([
+      browserDb().from('orders').select('*').order('created_at', { ascending: false }),
+      browserDb().from('settings').select('start_date,end_date,closed_dates,daily_cap').eq('id', 1).maybeSingle(),
+    ]);
     setOrders((data ?? []) as Order[]);
+    if (st?.start_date) setCal({ start: st.start_date, end: st.end_date, closed: st.closed_dates ?? [], cap: st.daily_cap });
     setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
 
   const paid = orders.filter((o) => o.status === 'a_recuperer' || o.status === 'termine');
   const byDay = useMemo(() => {
-    const m = new Map<string, { total: number; left: number }>();
+    const m: Record<string, DayStat> = {};
     for (const o of paid) {
-      const v = m.get(o.pickup_date) ?? { total: 0, left: 0 };
+      const v = (m[o.pickup_date] ??= { total: 0, left: 0, orders: 0 });
       v.total += o.quantity;
+      v.orders += 1;
       if (o.status === 'a_recuperer') v.left += o.quantity;
-      m.set(o.pickup_date, v);
     }
-    return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
+    return m;
   }, [paid]);
+  const today = todayParis();
+  const listDay = day || today;
+  const nextDay = Object.keys(byDay).filter((d) => d >= today && byDay[d].left > 0).sort()[0];
+
+  // « Remis » / annulation de la remise, sans confirmation (réversible)
+  const [toggling, setToggling] = useState('');
+  async function toggleDone(o: Order, done: boolean) {
+    setToggling(o.id);
+    const { data, error } = await browserDb().from('orders').update({ status: done ? 'termine' : 'a_recuperer' }).eq('id', o.id).select('*').single();
+    setToggling('');
+    if (error) return alert(error.message);
+    setOrders((list) => list.map((x) => (x.id === o.id ? (data as Order) : x)));
+  }
 
   const rows = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -147,13 +167,14 @@ function Orders({ session }: { session: Session }) {
   }, [orders, q, status, day, sort]);
 
   async function setOrderStatus(o: Order, s: OrderStatus) {
-    if (s === 'annule' && !confirm(`Annuler la commande ${orderRef(o.number)} ? (le remboursement se fait depuis le tableau de bord Stripe)`)) return;
+    if (s === 'annule' && !confirm(`Passer ${orderRef(o.number)} en « Annulé » SANS rembourser ?\n\nPour rembourser le client, utilisez plutôt ⋯ → « Annuler et rembourser ».`)) return;
     const { data, error } = await browserDb().from('orders').update({ status: s }).eq('id', o.id).select('*').single();
     if (error) return alert(error.message);
     setOrders((list) => list.map((x) => (x.id === o.id ? (data as Order) : x)));
   }
 
-  async function action(o: Order, act: 'verify' | 'resend') {
+  async function action(o: Order, act: 'verify' | 'resend' | 'alert' | 'refund') {
+    if (act === 'refund' && !confirm(`Annuler la commande de ${o.first_name} ${o.last_name} et rembourser ${euros(o.amount_cents)} ?\n\nLe remboursement Stripe est immédiat et définitif (le client le reçoit sous 5 à 10 jours).`)) return;
     setBusy(o.id + act);
     const res = await fetch('/api/admin/order-action', {
       method: 'POST',
@@ -164,7 +185,9 @@ function Orders({ session }: { session: Session }) {
     setBusy('');
     if (!res.ok) return alert(data.error);
     setOrders((list) => list.map((x) => (x.id === o.id ? data.order : x)));
-    if (act === 'resend') alert('Mail renvoyé ✔');
+    if (act === 'resend') alert('Mail client renvoyé ✔');
+    if (act === 'alert') alert(`Alerte envoyée à ${data.sentTo} ✔`);
+    if (act === 'refund') alert(`Remboursement de ${euros(o.amount_cents)} effectué ✔`);
     if (act === 'verify') alert(`Statut : ${STATUS_LABEL[(data.order as Order).status]}`);
   }
 
@@ -192,16 +215,21 @@ function Orders({ session }: { session: Session }) {
         <div className="stat"><small>Chiffre d’affaires</small><b>{euros(paid.reduce((n, o) => n + o.amount_cents, 0))}</b></div>
       </div>
 
-      {byDay.length > 0 && (
-        <div className="byday">
-          <button className={!day ? 'on' : ''} onClick={() => setDay('')}>Tous les jours</button>
-          {byDay.map(([d, v]) => (
-            <button key={d} className={day === d ? 'on' : ''} onClick={() => setDay(day === d ? '' : d)} title={`${v.left} pot(s) encore à remettre`}>
-              {longDate(d).replace(/ décembre| novembre/, '')} · <b>{v.total}</b> pots
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="dash">
+        <PickupList
+          day={listDay}
+          orders={orders}
+          busyId={toggling}
+          onToggle={toggleDone}
+          onShowAll={day && day !== today ? () => setDay('') : undefined}
+          nextDay={!byDay[listDay] ? nextDay : undefined}
+        />
+        <AdminCalendar start={cal.start} end={cal.end} closed={cal.closed} cap={cal.cap} stats={byDay} selected={day} onSelect={setDay} />
+      </div>
+
+      <h2 className="all-title">
+        {day ? <>Commandes du {longDate(day)} <button className="link-btn" onClick={() => setDay('')}>voir toutes</button></> : 'Toutes les commandes'}
+      </h2>
 
       <div className="toolbar">
         <input className="input grow" placeholder="Rechercher nom, email, BK-0001…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -266,14 +294,7 @@ function Orders({ session }: { session: Session }) {
                   </select>
                 </td>
                 <td className="c-actions">
-                  {o.status === 'en_attente_paiement' && (
-                    <button className="link-btn" disabled={!!busy} onClick={() => action(o, 'verify')}>{busy === o.id + 'verify' ? '…' : 'Vérifier paiement'}</button>
-                  )}
-                  {(o.status === 'a_recuperer' || o.status === 'termine') && (
-                    <button className="link-btn" disabled={!!busy} onClick={() => action(o, 'resend')} title={o.email_sent_at ? `Mail envoyé le ${new Date(o.email_sent_at).toLocaleString('fr-FR')}` : 'Mail non envoyé'}>
-                      {busy === o.id + 'resend' ? '…' : o.email_sent_at ? 'Renvoyer le mail' : '⚠ Envoyer le mail'}
-                    </button>
-                  )}
+                  <ActionsMenu order={o} busy={busy} onAction={(act) => action(o, act)} />
                 </td>
               </tr>
             ))}
@@ -434,5 +455,49 @@ function SortIcon({ dir }: { dir: 1 | -1 | 0 }) {
       <path d="M5 1.5 8.5 5.5h-7z" fill={dir === 1 ? 'var(--orange)' : 'currentColor'} opacity={dir === 1 ? 1 : 0.3} />
       <path d="M5 12.5 1.5 8.5h7z" fill={dir === -1 ? 'var(--orange)' : 'currentColor'} opacity={dir === -1 ? 1 : 0.3} />
     </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+type Act = 'verify' | 'resend' | 'alert' | 'refund';
+function ActionsMenu({ order: o, busy, onAction }: { order: Order; busy: string; onAction: (a: Act) => void }) {
+  const [open, setOpen] = useState<null | { top: number; right: number }>(null);
+  const paid = o.status === 'a_recuperer' || o.status === 'termine';
+  const items: [Act, string][] = o.status === 'en_attente_paiement'
+    ? [['verify', 'Vérifier le paiement']]
+    : paid
+      ? [
+          ['resend', o.email_sent_at ? 'Renvoyer le mail client' : '⚠ Envoyer le mail client'],
+          ['alert', 'M’envoyer l’alerte'],
+          ['refund', 'Annuler et rembourser'],
+        ]
+      : [];
+  if (!items.length) return null;
+  const working = busy.startsWith(o.id);
+  return (
+    <div className="amenu" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOpen(null)}>
+      <button
+        type="button"
+        className={'amenu-btn' + (paid && !o.email_sent_at ? ' warn' : '')}
+        title={paid && !o.email_sent_at ? 'Mail client non envoyé' : 'Actions'}
+        aria-haspopup="menu"
+        aria-expanded={!!open}
+        onClick={(e) => {
+          if (open) return setOpen(null);
+          const r = e.currentTarget.getBoundingClientRect();
+          setOpen({ top: Math.min(r.bottom + 4, window.innerHeight - 160), right: Math.max(8, window.innerWidth - r.right) });
+        }}
+      >
+        {working ? '…' : '⋯'}
+      </button>
+      {open && (
+        <div className="amenu-list" role="menu" style={{ top: open.top, right: open.right }}>
+          {items.map(([a, label]) => (
+            <button key={a} type="button" role="menuitem" className={a === 'refund' ? 'danger' : ''} disabled={!!busy}
+              onClick={() => { setOpen(null); onAction(a); }}>{label}</button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

@@ -151,3 +151,135 @@ table.orders th.th-plain { padding: 9px 10px; }
 .pwd-eye:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
 
 .moved { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600; color: var(--matcha); background: var(--matcha-soft); border-radius: 6px; padding: 1px 6px; cursor: help; }
+
+
+/* ---------- Tableau de bord : retraits du jour + calendrier ---------- */
+.dash { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: start; margin-bottom: 20px; }
+@media (max-width: 900px) { .dash { grid-template-columns: minmax(0, 1fr); } }
+.all-title { font-family: var(--serif); font-size: 20px; margin: 6px 0 10px; display: flex; gap: 12px; align-items: baseline; }
+.all-title .link-btn { font-family: var(--sans); }
+
+/* Retraits du jour */
+.pickups { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.pickups-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.pickups h2 { font-family: var(--serif); font-size: 20px; margin: 0; line-height: 1.2; }
+.pickups h2 span { color: var(--orange); }
+.pickups-head p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+.pickups-head .link-btn { white-space: nowrap; }
+.pickups-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+.pickups-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 10px 14px; }
+.pk-who { min-width: 0; }
+.pk-who strong { display: block; font-size: 16px; }
+.pk-who span { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-qty { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.pk-qty b { font-family: var(--serif); font-size: 22px; color: var(--ink); }
+.pk-btn { min-width: 112px; height: 48px; border: 0; border-radius: 10px; background: var(--orange); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.pk-btn:active { transform: scale(.97); }
+.pk-btn:disabled { opacity: .6; }
+.pk-done { display: flex; flex-direction: column; align-items: center; min-width: 112px; gap: 2px; }
+.pk-badge { background: var(--matcha-soft); color: var(--matcha); font-weight: 700; border-radius: 8px; padding: 6px 12px; }
+.pk-done .link-btn { padding: 2px; font-size: 12px; }
+.pickups-list li.done { background: #faf8f2; }
+.pickups-list li.done strong, .pickups-list li.done .pk-qty b { color: var(--muted); }
+.pickups-next { font-size: 14px; color: var(--ink-2); margin: 4px 0 0; }
+
+/* ---------- Calendrier des retraits ---------- */
+.acal-month { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 8px; }
+.acal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.acal-title { font-family: var(--serif); font-size: 20px; font-weight: 700; text-transform: capitalize; }
+.acal-sum { font-size: 13px; color: var(--ink-2); }
+.acal-sum b { color: #a8270a; }
+.acal-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.acal-dow { text-align: center; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.acal-day {
+  --heat: 0;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 66px; padding: 6px 7px;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; text-align: left; font: inherit; color: var(--ink);
+  transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+.acal-day:hover { border-color: var(--ink); box-shadow: 0 6px 16px -8px rgba(42,29,18,.35); }
+.acal-top { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 2px; }
+.acal-num { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.acal-today { font-size: 8.5px; font-weight: 700; text-transform: uppercase; color: #fff; background: var(--orange); border-radius: 999px; padding: 1px 5px; }
+.acal-pots { font-family: var(--serif); font-size: 22px; font-weight: 800; line-height: 1; margin-top: 2px; }
+.acal-pots small { font-family: var(--sans); font-size: 10.5px; font-weight: 600; margin-left: 1px; }
+.acal-left { font-size: 10px; font-weight: 600; line-height: 1.2; }
+.acal-empty { margin-top: 6px; color: #d6c9b2; font-size: 16px; }
+.acal-bar { margin-top: auto; width: 100%; height: 4px; border-radius: 4px; background: rgba(42,29,18,.08); overflow: hidden; }
+.acal-bar i { display: block; height: 100%; border-radius: 4px; background: currentColor; }
+.acal-day.todo { background: color-mix(in srgb, var(--orange) calc(12% + var(--heat) * 30%), #fff); border-color: color-mix(in srgb, var(--orange) 45%, #fff); color: #8a2306; }
+.acal-day.todo .acal-num { color: #8a2306; }
+.acal-day.done { background: var(--matcha-soft); border-color: #cdd9a8; color: var(--matcha); }
+.acal-day.done .acal-num { color: var(--matcha); }
+.acal-day.closed { background: repeating-linear-gradient(135deg, #f3ede1 0 6px, #ebe2d1 6px 12px); color: var(--muted); }
+.acal-closed { margin-top: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.acal-day.out { opacity: .5; }
+.acal-day.past:not(.todo):not(.done) { opacity: .45; }
+.acal-day.today { box-shadow: 0 0 0 2px var(--orange); }
+.acal-day.sel { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.acal-day.sel .acal-num { color: var(--paper); }
+.acal-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); margin: 4px 2px 0; }
+.acal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.lg { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+.lg.todo { background: color-mix(in srgb, var(--orange) 30%, #fff); border-color: color-mix(in srgb, var(--orange) 45%, #fff); }
+.lg.done { background: var(--matcha-soft); border-color: #cdd9a8; }
+.lg.closed { background: repeating-linear-gradient(135deg, #f3ede1 0 3px, #ebe2d1 3px 6px); }
+
+/* ---------- Menu d'actions ---------- */
+.amenu { position: relative; display: inline-block; }
+.amenu-btn { width: 36px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 18px; line-height: 1; color: var(--ink-2); position: relative; }
+.amenu-btn:hover { border-color: var(--ink); }
+.amenu-btn.warn::after { content: ''; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); border: 2px solid var(--paper); }
+.amenu-list { position: fixed; z-index: 50; min-width: 220px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 30px -10px rgba(42,29,18,.25); padding: 4px; }
+.amenu-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 7px; cursor: pointer; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.amenu-list button:hover { background: var(--cream); }
+.amenu-list button.danger { color: #b3261e; }
+.amenu-list button.danger:hover { background: #fde8e4; }
+
+@media (max-width: 760px) {
+  .acal-month { padding: 10px; }
+  .acal-grid { gap: 4px; }
+  .acal-day { min-height: 54px; padding: 4px; align-items: center; text-align: center; border-radius: 8px; }
+  .acal-top { justify-content: center; }
+  .acal-num { font-size: 11px; }
+  .acal-today, .acal-pots small, .acal-left { display: none; }
+  .acal-pots { font-size: 18px; }
+  .acal-empty { margin-top: 2px; font-size: 13px; }
+  .acal-closed { font-size: 8px; margin-top: 4px; }
+  .acal-bar { height: 3px; }
+  .pickups-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .pk-qty { grid-column: 1; grid-row: 2; }
+  .pk-btn, .pk-done { grid-column: 2; grid-row: 1 / span 2; }
+  table.orders tr { position: relative; }
+  table.orders td.c-actions { position: absolute; top: 10px; right: 10px; grid-area: auto; }
+  table.orders td[data-label="Commandé le"] { padding-right: 44px; }
+}
+
+/* ---------- Compact « tablette » : tout tient sur un écran ---------- */
+body:has(.admin) .topbar { padding-top: 8px; padding-bottom: 4px; }
+body:has(.admin) .logo img { width: 74px; }
+.admin h1 { font-size: 22px; margin: 0 0 6px; }
+.tabs { margin-bottom: 12px; }
+.tabs button { padding: 8px 12px; }
+.stats { gap: 8px; margin-bottom: 12px; }
+.stat { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 10px; }
+.stat small { font-size: 12px; }
+.stat b { font-size: 20px; }
+.dash { gap: 12px; margin-bottom: 16px; }
+.pickups, .acal-month { padding: 12px; }
+.pickups-list { max-height: min(520px, calc(100vh - 290px)); }
+.acal-head { margin-bottom: 6px; }
+.acal-title { font-size: 18px; }
+.acal-grid { gap: 5px; }
+.acal-day { min-height: 56px; padding: 5px 7px; }
+.acal-pots { font-size: 20px; }
+/* jours fermés : fine bande */
+.acal-day.closed { min-height: 26px; padding: 3px 7px; flex-direction: row; align-items: center; gap: 6px; }
+.acal-day.closed .acal-top { width: auto; }
+.acal-day.closed .acal-closed { margin: 0; font-size: 9.5px; }
+.acal-legend { font-size: 11px; }
+@media (max-width: 760px) {
+  .stat { flex-direction: column; gap: 0; }
+  .acal-day.closed { flex-direction: column; min-height: 24px; gap: 0; }
+  .acal-day.closed .acal-closed { display: none; }
+}

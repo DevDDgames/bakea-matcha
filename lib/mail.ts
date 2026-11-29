@@ -142,12 +142,18 @@ ${lines.map(([k, v]) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e
 
 /** Prévient Bakea (ADMIN_EMAIL, sinon l'adresse Gmail d'envoi). N'échoue jamais : un souci ici ne bloque pas la commande. */
 export async function notifyAdmin(o: Order, productName: string, opts: { movedFrom?: string } = {}) {
-  const to = process.env.ADMIN_EMAIL || process.env.GMAIL_USER;
-  if (!to) return;
   try {
-    const { subject, text, html } = adminEmail(o, productName, SITE_URL, opts);
-    await transport().sendMail({ from: `"Site Bakea" <${process.env.GMAIL_USER}>`, to, replyTo: o.email, subject, text, html });
+    await sendAdminAlert(o, productName, opts);
   } catch (e) {
     console.error('Notification admin impossible', e);
   }
+}
+
+/** Envoie l'alerte à Bakea et remonte l'erreur (utilisé par le bouton de l'admin). Renvoie l'adresse destinataire. */
+export async function sendAdminAlert(o: Order, productName: string, opts: { movedFrom?: string } = {}) {
+  const to = process.env.ADMIN_EMAIL || process.env.GMAIL_USER;
+  if (!to) throw new Error('Missing credentials');
+  const { subject, text, html } = adminEmail(o, productName, SITE_URL, opts);
+  await transport().sendMail({ from: `"Site Bakea" <${process.env.GMAIL_USER}>`, to, replyTo: o.email, subject, text, html });
+  return to;
 }
