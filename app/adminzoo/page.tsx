@@ -214,7 +214,6 @@ function Orders({ session, view }: { session: Session; view: 'pickups' | 'orders
           orders={orders}
           busyId={toggling}
           onToggle={toggleDone}
-          onShowAll={day && day !== today ? () => setDay('') : undefined}
           nextDay={!byDay[listDay] ? nextDay : undefined}
         />
         <AdminCalendar start={cal.start} end={cal.end} closed={cal.closed} cap={cal.cap} stats={byDay} selected={day} onSelect={setDay} />

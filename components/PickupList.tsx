@@ -9,10 +9,9 @@ export default function PickupList(props: {
   orders: Order[];
   busyId: string;
   onToggle: (o: Order, done: boolean) => void;
-  onShowAll?: () => void;
   nextDay?: string;
 }) {
-  const { day, orders, busyId, onToggle, onShowAll, nextDay } = props;
+  const { day, orders, busyId, onToggle, nextDay } = props;
   const isToday = day === todayParis();
   const list = orders
     .filter((o) => o.pickup_date === day && (o.status === 'a_recuperer' || o.status === 'termine'))
@@ -31,7 +30,6 @@ export default function PickupList(props: {
               : 'Aucun retrait prévu ce jour-là.'}
           </p>
         </div>
-        {onShowAll && <button type="button" className="link-btn" onClick={onShowAll}>Revenir à aujourd’hui</button>}
       </div>
 
       {list.length > 0 ? (
