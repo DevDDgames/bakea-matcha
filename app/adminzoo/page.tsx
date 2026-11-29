@@ -14,7 +14,7 @@ export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState<'orders' | 'content'>('orders');
+  const [tab, setTab] = useState<'pickups' | 'orders' | 'content'>('pickups');
 
   useEffect(() => {
     if (!configured) return setReady(true);
@@ -47,13 +47,14 @@ export default function AdminPage() {
     <main>
       <h1>Précommandes matcha</h1>
       <div className="tabs">
+        <button className={tab === 'pickups' ? 'on' : ''} onClick={() => setTab('pickups')}>Retraits</button>
         <button className={tab === 'orders' ? 'on' : ''} onClick={() => setTab('orders')}>Commandes</button>
-        <button className={tab === 'content' ? 'on' : ''} onClick={() => setTab('content')}>Page & produit</button>
+        <button className={tab === 'content' ? 'on' : ''} onClick={() => setTab('content')}>Page<span className="hide-m"> & produit</span></button>
         <span className="spacer" />
         <span className="who">{session.user.email}</span>
         <button className="link-btn" onClick={() => browserDb().auth.signOut()}>Déconnexion</button>
       </div>
-      {tab === 'orders' ? <Orders session={session} /> : <Content />}
+      {tab === 'content' ? <Content /> : <Orders session={session} view={tab} />}
     </main>
   );
 }
@@ -107,7 +108,7 @@ const COLUMNS: [SortKey, string][] = [
   ['status', 'Statut'],
 ];
 
-function Orders({ session }: { session: Session }) {
+function Orders({ session, view }: { session: Session; view: 'pickups' | 'orders' }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
@@ -158,13 +159,12 @@ function Orders({ session }: { session: Session }) {
     const term = q.trim().toLowerCase();
     return orders
       .filter((o) => (status === 'payees' ? o.status === 'a_recuperer' || o.status === 'termine' : !status || o.status === status))
-      .filter((o) => !day || o.pickup_date === day)
       .filter((o) => !term || `${o.first_name} ${o.last_name} ${o.email} ${orderRef(o.number)}`.toLowerCase().includes(term))
       .sort((a, b) => {
         const x = a[sort.key], y = b[sort.key];
         return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'fr')) * sort.dir;
       });
-  }, [orders, q, status, day, sort]);
+  }, [orders, q, status, sort]);
 
   async function setOrderStatus(o: Order, s: OrderStatus) {
     if (s === 'annule' && !confirm(`Passer ${orderRef(o.number)} en « Annulé » SANS rembourser ?\n\nPour rembourser le client, utilisez plutôt ⋯ → « Annuler et rembourser ».`)) return;
@@ -206,15 +206,8 @@ function Orders({ session }: { session: Session }) {
 
   const toggleSort = (key: SortKey) => setSort((s) => ({ key, dir: s.key === key ? ((-s.dir) as 1 | -1) : 1 }));
 
-  return (
-    <>
-      <div className="stats">
-        <div className="stat"><small>Commandes payées</small><b>{paid.length}</b></div>
-        <div className="stat"><small>Pots vendus</small><b>{paid.reduce((n, o) => n + o.quantity, 0)}</b></div>
-        <div className="stat"><small>Pots à remettre</small><b>{paid.filter((o) => o.status === 'a_recuperer').reduce((n, o) => n + o.quantity, 0)}</b></div>
-        <div className="stat"><small>Chiffre d’affaires</small><b>{euros(paid.reduce((n, o) => n + o.amount_cents, 0))}</b></div>
-      </div>
-
+  if (view === 'pickups')
+    return (
       <div className="dash">
         <PickupList
           day={listDay}
@@ -226,10 +219,16 @@ function Orders({ session }: { session: Session }) {
         />
         <AdminCalendar start={cal.start} end={cal.end} closed={cal.closed} cap={cal.cap} stats={byDay} selected={day} onSelect={setDay} />
       </div>
+    );
 
-      <h2 className="all-title">
-        {day ? <>Commandes du {longDate(day)} <button className="link-btn" onClick={() => setDay('')}>voir toutes</button></> : 'Toutes les commandes'}
-      </h2>
+  return (
+    <>
+      <div className="stats">
+        <div className="stat"><small>Commandes payées</small><b>{paid.length}</b></div>
+        <div className="stat"><small>Pots vendus</small><b>{paid.reduce((n, o) => n + o.quantity, 0)}</b></div>
+        <div className="stat"><small>Pots à remettre</small><b>{paid.filter((o) => o.status === 'a_recuperer').reduce((n, o) => n + o.quantity, 0)}</b></div>
+        <div className="stat"><small>Chiffre d’affaires</small><b>{euros(paid.reduce((n, o) => n + o.amount_cents, 0))}</b></div>
+      </div>
 
       <div className="toolbar">
         <input className="input grow" placeholder="Rechercher nom, email, BK-0001…" value={q} onChange={(e) => setQ(e.target.value)} />

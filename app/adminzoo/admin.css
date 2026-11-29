@@ -344,3 +344,43 @@ body:has(.admin) .logo img { width: 74px; }
 .pk-done { width: auto; min-width: 96px; white-space: nowrap; justify-content: flex-end; }
 .pk-badge { white-space: nowrap; }
 @media (max-width: 760px) { .pickups-list li { grid-template-columns: minmax(0, 1fr) auto auto; } .pk-done { min-width: 86px; } }
+
+/* ---------- Mobile propre ---------- */
+@media (max-width: 760px) {
+  body:has(.admin) .topbar { padding: 8px 12px 2px; }
+  .admin h1 { font-size: 19px; margin: 2px 0 4px; }
+  .tabs { gap: 0; margin-bottom: 10px; }
+  .tabs button { padding: 9px 9px; font-size: 14px; }
+  .tabs .link-btn { margin-left: auto; font-size: 12px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .stat { flex-direction: row; align-items: baseline; padding: 6px 0; }
+  .stat small { font-size: 11.5px; }
+  .stat b { font-size: 16px; }
+  .dash { gap: 10px; }
+  .pickups { padding: 12px; border-radius: 14px; }
+  .pickups-head { flex-direction: column; gap: 2px; margin-bottom: 8px; }
+  .pickups h2 { font-size: 17px; }
+  .pickups h2 span { display: inline; }
+  .pickups-list { max-height: none; }
+  .pickups-list li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; padding: 6px 6px 6px 12px; min-height: 46px; }
+  .pk-who strong { font-size: 15px; }
+  .pk-btn { width: 76px; height: 32px; font-size: 13px; }
+  .pk-done { min-width: 76px; }
+  .acal-month { padding: 10px 8px; border-radius: 14px; }
+  .acal-title { font-size: 17px; }
+  .acal-sum { font-size: 12px; }
+  .acal-sum b { font-size: 14px; }
+  .acal-grid { gap: 4px; }
+  .acal-dow { font-size: 9.5px; letter-spacing: .04em; }
+  .acal-day, .acal-day.todo, .acal-day.done { min-height: 44px; padding: 3px; border-radius: 8px; }
+  .acal-num { top: 3px; left: 5px; font-size: 10px; }
+  .acal-mark { font-size: 16px; margin-top: 10px; }
+  .acal-mark.ok { font-size: 16px; }
+  .acal-day.closed { min-height: 20px; justify-content: center; }
+  .acal-day.closed .acal-num { font-size: 9.5px; }
+  .acal-mark.closed-mark { display: none; }
+  .acal-legend { font-size: 11px; }
+  .toolbar { gap: 6px; }
+}
+
+@media (max-width: 760px) { .hide-m { display: none; } .tabs button { padding: 9px 11px; } }
