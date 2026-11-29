@@ -9,7 +9,7 @@ export const COMPANY = {
   rcs: 'RCS Paris 941 979 585',
   vat: 'FR34941979585',
   publisher: 'Jeanne Messien, Présidente',
-  email: 'bakeacoffee@gmail.com',
+  email: 'bakeacoffeeparis@gmail.com',
   // Médiateur de la consommation (obligatoire) : à compléter après adhésion (ex. CM2C, Médicys…)
   mediator: { name: '', url: '' },
 };
