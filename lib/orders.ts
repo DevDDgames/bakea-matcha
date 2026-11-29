@@ -1,7 +1,7 @@
 import 'server-only';
 import { db, getSettings } from './supabase-server';
 import { getCheckout } from './stripe';
-import { sendConfirmation } from './mail';
+import { notifyAdmin, sendConfirmation } from './mail';
 import { Order } from './types';
 
 /**
@@ -25,7 +25,8 @@ export async function syncPayment(orderId: string): Promise<Order | null> {
       .select('*')
       .maybeSingle<Order>();
     if (!updated) return (await db().from('orders').select('*').eq('id', orderId).single<Order>()).data;
-    return sendAndMark(updated);
+    const [result] = await Promise.all([sendAndMark(updated), getSettings().then((s) => notifyAdmin(updated, s.product_name))]);
+    return result;
   }
 
   if (session.status === 'expired') {

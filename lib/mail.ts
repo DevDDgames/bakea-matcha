@@ -98,3 +98,56 @@ export async function sendConfirmation(o: Order, productName: string, opts: { up
     html,
   });
 }
+
+/* ------------------------------------------------------------------ */
+// Mail interne pour Bakea : nouvelle commande payée, ou date de retrait modifiée par le client.
+export function adminEmail(o: Order, productName: string, siteUrl: string, opts: { movedFrom?: string } = {}) {
+  const date = longDate(o.pickup_date);
+  const name = `${o.first_name} ${o.last_name}`;
+  const pots = `${o.quantity} pot${o.quantity > 1 ? 's' : ''}`;
+  const subject = opts.movedFrom
+    ? `📅 Retrait déplacé : ${name} · ${longDate(opts.movedFrom)} → ${date}`
+    : `🛒 Nouvelle commande : ${name} · ${pots} · ${date}`;
+  const lines: [string, string][] = [
+    ['Client', name],
+    ['Email', o.email],
+    ['Produit', `${o.quantity} × ${productName}`],
+    ['Montant', `${euros(o.amount_cents)} (payé)`],
+    ...(opts.movedFrom ? ([['Ancienne date', longDate(opts.movedFrom)]] as [string, string][]) : []),
+    ['Retrait', `${date}, ${OPENING_HOURS[weekday(o.pickup_date)]}`],
+  ];
+  const text = `${opts.movedFrom ? 'Un client a changé sa date de retrait.' : 'Nouvelle précommande payée !'}
+
+${lines.map(([k, v]) => `${k} : ${v}`).join('\n')}
+
+Toutes les commandes : ${siteUrl}/adminzoo`;
+  const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#f6efe1;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#2a1d12">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fffaf0;border-radius:16px;border:1px solid #eadfcb">
+<tr><td style="padding:22px 24px 6px">
+  <div style="font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${opts.movedFrom ? '#5f7f2c' : '#ff4a1c'}">${opts.movedFrom ? 'Retrait déplacé' : 'Nouvelle commande'}</div>
+  <h1 style="font-family:Georgia,serif;font-size:24px;margin:6px 0 4px">${esc(name)}</h1>
+  <p style="margin:0;font-size:15px;color:#4b3b2b">${pots} · retrait le <strong>${date}</strong></p>
+</td></tr>
+<tr><td style="padding:12px 24px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+${lines.map(([k, v]) => `<tr><td style="padding:8px 0;border-bottom:1px solid #eadfcb;color:#8a7a66;font-size:13px;width:38%">${k}</td><td style="padding:8px 0;border-bottom:1px solid #eadfcb;font-size:14px;font-weight:600">${esc(v)}</td></tr>`).join('')}
+</table></td></tr>
+<tr><td style="padding:16px 24px 22px">
+  <a href="${siteUrl}/adminzoo" style="display:inline-block;background:#2a1d12;color:#fffaf0;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px">Voir les commandes</a>
+  <p style="margin:12px 0 0;font-size:12px;color:#8a7a66">Répondre à ce mail écrit directement au client.</p>
+</td></tr>
+</table></td></tr></table></body></html>`;
+  return { subject, text, html };
+}
+
+/** Prévient Bakea (ADMIN_EMAIL, sinon l'adresse Gmail d'envoi). N'échoue jamais : un souci ici ne bloque pas la commande. */
+export async function notifyAdmin(o: Order, productName: string, opts: { movedFrom?: string } = {}) {
+  const to = process.env.ADMIN_EMAIL || process.env.GMAIL_USER;
+  if (!to) return;
+  try {
+    const { subject, text, html } = adminEmail(o, productName, SITE_URL, opts);
+    await transport().sendMail({ from: `"Site Bakea" <${process.env.GMAIL_USER}>`, to, replyTo: o.email, subject, text, html });
+  } catch (e) {
+    console.error('Notification admin impossible', e);
+  }
+}

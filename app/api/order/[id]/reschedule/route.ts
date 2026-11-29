@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db, getReserved, getSettings, supabaseConfigured } from '@/lib/supabase-server';
 import { canChange, canOrder, deadlineLabel, longDate, pickupDays } from '@/lib/dates';
-import { sendConfirmation } from '@/lib/mail';
+import { notifyAdmin, sendConfirmation } from '@/lib/mail';
 import { Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +39,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (error || !updated) return NextResponse.json({ error: 'La modification a échoué, réessayez.' }, { status: 500 });
 
   try {
-    await sendConfirmation(updated, s.product_name, { updated: true });
+    await Promise.all([
+      sendConfirmation(updated, s.product_name, { updated: true }),
+      notifyAdmin(updated, s.product_name, { movedFrom: order.pickup_date }),
+    ]);
   } catch (e) {
     console.error('Mail de modification', e);
   }
