@@ -43,6 +43,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     <main className="narrow">
       <p style={{ fontSize: 40, margin: 0 }}>🍵</p>
       <h1>Merci {order.first_name}, c’est réservé !</h1>
+      <p className="mail-note">
+        📩 Un mail de confirmation a été envoyé à <b>{order.email}</b>. Vous ne le voyez pas ? Pensez à regarder dans vos <b>spams</b> (ou l’onglet « Promotions »).
+      </p>
       <div className="card" style={{ margin: '0 0 20px' }}>
         <div className="card-head">Votre précommande</div>
         <div className="card-body">

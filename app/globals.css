@@ -302,3 +302,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 12px; }
 .meta-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .meta-arrow { display: inline-block; font-size: .85em; transition: transform .15s; }
 .meta-link:hover .meta-arrow { transform: translate(2px, -2px); }
+
+.mail-note { background: var(--matcha-soft); color: var(--ink-2); border-radius: 12px; padding: 12px 14px; font-size: 15px; margin: 0 0 18px; }
+.mail-note b { color: var(--ink); overflow-wrap: anywhere; }
