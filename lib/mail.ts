@@ -33,7 +33,7 @@ RETRAIT UNIQUEMENT EN BOUTIQUE
 Le ${date}, entre ${hours}
 Bakea — ${SHOP.address}, ${SHOP.city}
 
-Présentez simplement ce mail ou donnez votre nom au comptoir.
+Le jour du retrait, venez au comptoir et donnez simplement votre nom et prénom.
 Pas d'envoi postal ni de livraison.
 
 Un imprévu ? Vous pouvez changer de jour de retrait jusqu'au ${deadline} :
@@ -66,7 +66,8 @@ ${siteUrl}`;
   <div style="background:#ff4a1c;color:#fffaf0;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.5">
     <strong style="font-size:15px">📍 Retrait uniquement en boutique</strong><br>
     Bakea — ${SHOP.address}, ${SHOP.city}<br>
-    Aucune livraison ni envoi postal. Présentez ce mail ou donnez votre nom au comptoir.
+    Le jour du retrait, venez au comptoir et donnez simplement votre <strong>nom et prénom</strong>.<br>
+    Aucune livraison ni envoi postal.
   </div>
 </td></tr>
 <tr><td style="padding:0 28px 20px">

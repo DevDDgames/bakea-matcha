@@ -61,7 +61,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       </div>
       <div className="pickup-only">
         <span aria-hidden style={{ fontSize: 20 }}>📍</span>
-        <div><strong>Uniquement en retrait au café</strong>Présentez le mail de confirmation (envoyé à {order.email}) ou donnez votre nom au comptoir.</div>
+        <div><strong>Uniquement en retrait au café</strong>Le jour du retrait, venez au comptoir et donnez simplement votre nom et prénom.</div>
       </div>
       {order.status === 'a_recuperer' && (canChange(order.pickup_date) ? (
         <Reschedule

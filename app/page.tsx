@@ -122,7 +122,7 @@ export default async function Home() {
               <span aria-hidden style={{ fontSize: 20 }}>📍</span>
               <div>
                 <strong>Uniquement en retrait au café</strong>
-                Bakea, {SHOP.address}, {SHOP.city}. Pas de livraison ni d’envoi.
+                Bakea, {SHOP.address}, {SHOP.city}. Pas de livraison ni d’envoi. Le jour J, donnez simplement votre nom et prénom au comptoir.
               </div>
             </div>
             {s.sales_open ? (
