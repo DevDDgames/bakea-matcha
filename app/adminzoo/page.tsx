@@ -49,7 +49,7 @@ export default function AdminPage() {
       <div className="tabs">
         <button className={tab === 'pickups' ? 'on' : ''} onClick={() => setTab('pickups')}>Retraits</button>
         <button className={tab === 'orders' ? 'on' : ''} onClick={() => setTab('orders')}>Commandes</button>
-        <button className={tab === 'content' ? 'on' : ''} onClick={() => setTab('content')}>Page<span className="hide-m"> & produit</span></button>
+        <button className={tab === 'content' ? 'on' : ''} onClick={() => setTab('content')}>Réglages</button>
         <span className="spacer" />
         <span className="who">{session.user.email}</span>
         <button className="link-btn" onClick={() => browserDb().auth.signOut()}>Déconnexion</button>

@@ -8,7 +8,7 @@ email de confirmation envoyé depuis le **Gmail de Bakea**, et un **espace admin
 - `/adminzoo` : espace admin, non lié depuis le site. Deux onglets :
   - **Commandes** : tri sur chaque colonne, recherche, filtres statut / jour, statut *À récupérer → Terminé*,
     vérifier un paiement, renvoyer le mail, export CSV, totaux par jour
-  - **Page & produit** : photos (visuel + 3 photos), textes, fiche produit, prix, stock par jour,
+  - **Réglages** : photos (visuel + 3 photos), textes, fiche produit, prix, stock par jour,
     quantité max, dates, jours fermés, ouverture/fermeture des précommandes
 - `/cgv`, `/mentions-legales`, `/confidentialite` : à compléter (passages surlignés en jaune)
 
