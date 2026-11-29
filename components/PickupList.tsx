@@ -27,7 +27,7 @@ export default function PickupList(props: {
           <h2>{isToday ? 'Retraits du jour' : 'Retraits du'} <span>{longDate(day)}</span></h2>
           <p>
             {list.length
-              ? <><b>{pots(left)} pot{pots(left) > 1 ? 's' : ''} à remettre</b> · {left.length} personne{left.length > 1 ? 's' : ''} sur {list.length}</>
+              ? <><b>{pots(left)} pot{pots(left) > 1 ? 's' : ''} à remettre</b> · {list.length - left.length}/{list.length} déjà passé{list.length - left.length > 1 ? 's' : ''}</>
               : 'Aucun retrait prévu ce jour-là.'}
           </p>
         </div>
@@ -43,19 +43,18 @@ export default function PickupList(props: {
               <li key={o.id} className={done ? 'done' : ''}>
                 <div className="pk-who">
                   <strong>{o.first_name} {o.last_name}</strong>
-                  <span>{o.email}</span>
                 </div>
                 <div className="pk-qty"><b>{o.quantity}</b> pot{o.quantity > 1 ? 's' : ''}</div>
                 {done ? (
                   <div className="pk-done">
                     <span className="pk-badge">✓ Remis</span>
-                    <button type="button" className="link-btn" disabled={busy} onClick={() => onToggle(o, false)}>
-                      {busy ? '…' : 'Annuler'}
+                    <button type="button" className="pk-undo" disabled={busy} onClick={() => onToggle(o, false)}>
+                      {busy ? '…' : 'annuler'}
                     </button>
                   </div>
                 ) : (
                   <button type="button" className="pk-btn" disabled={busy} onClick={() => onToggle(o, true)}>
-                    {busy ? '…' : 'Remis ✓'}
+                    {busy ? '…' : 'Remis'}
                   </button>
                 )}
               </li>

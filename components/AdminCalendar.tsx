@@ -31,15 +31,12 @@ export default function AdminCalendar(props: {
     <div className="acal">
       {months.map((m) => {
         const days = sorted.filter((d) => d.startsWith(m));
-        const monthTotal = days.reduce((n, d) => n + (stats[d]?.total ?? 0), 0);
         const monthLeft = days.reduce((n, d) => n + (stats[d]?.left ?? 0), 0);
         return (
           <div key={m} className="acal-month">
             <div className="acal-head">
               <span className="acal-title">{monthName(days[0])} {m.slice(0, 4)}</span>
-              <span className="acal-sum">
-                {monthTotal} pot{monthTotal > 1 ? 's' : ''} vendus · <b>{monthLeft} à remettre</b>
-              </span>
+              <span className="acal-sum"><b>{monthLeft}</b> pot{monthLeft > 1 ? 's' : ''} à remettre</span>
             </div>
             <div className="acal-grid">
               {COLS.map((c) => (
@@ -49,8 +46,6 @@ export default function AdminCalendar(props: {
                 const st = stats[d];
                 const isClosed = closed.includes(d);
                 const out = d < start || d > end;
-                const fill = cap > 0 && st ? Math.min(100, Math.round((st.total / cap) * 100)) : 0;
-                const heat = st?.left && cap > 0 ? Math.min(1, st.total / cap) : 0;
                 const cls = ['acal-day'];
                 if (selected === d) cls.push('sel');
                 if (isClosed) cls.push('closed');
@@ -68,34 +63,20 @@ export default function AdminCalendar(props: {
                     key={d}
                     type="button"
                     className={cls.join(' ')}
-                    style={{ gridColumnStart: colOf(d), ['--heat' as string]: heat.toFixed(2) }}
+                    style={{ gridColumnStart: colOf(d) }}
                     onClick={() => onSelect(selected === d ? '' : d)}
                     title={`${longDate(d)} : ${label}`}
                   >
-                    <span className="acal-top">
-                      <span className="acal-num">{dayNum(d)}</span>
-                      {d === today && <span className="acal-today">aujourd’hui</span>}
-                    </span>
+                    <span className="acal-num">{dayNum(d)}</span>
                     {isClosed && !st ? (
-                      <span className="acal-closed">fermé</span>
+                      <span className="acal-mark closed-mark">fermé</span>
                     ) : st ? (
-                      <>
-                        <span className="acal-pots">
-                          {st.total}
-                          <small> pot{st.total > 1 ? 's' : ''}</small>
-                        </span>
-                        <span className="acal-left">
-                          {st.left ? `${st.left} à remettre · ${st.orders} cde${st.orders > 1 ? 's' : ''}` : '✓ tout remis'}
-                        </span>
-                        {cap > 0 && (
-                          <span className="acal-bar" title={`${st.total} / ${cap}`}>
-                            <i style={{ width: `${fill}%` }} />
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      <span className="acal-empty">—</span>
-                    )}
+                      st.left ? (
+                        <span className="acal-mark">{st.left}<small>{st.left > 1 ? ' pots' : ' pot'}</small></span>
+                      ) : (
+                        <span className="acal-mark ok">✓</span>
+                      )
+                    ) : null}
                   </button>
                 );
               })}
@@ -103,12 +84,7 @@ export default function AdminCalendar(props: {
           </div>
         );
       })}
-      <div className="acal-legend">
-        <span><i className="lg todo" /> pots à remettre</span>
-        <span><i className="lg done" /> tout remis</span>
-        <span><i className="lg closed" /> fermé</span>
-        <span>Barre : vendus / stock du jour ({cap}) · cliquez sur un jour pour voir ses retraits</span>
-      </div>
+      <p className="acal-legend">Chiffre = pots à remettre · ✓ = tout remis · touchez un jour pour voir ses retraits</p>
     </div>
   );
 }
