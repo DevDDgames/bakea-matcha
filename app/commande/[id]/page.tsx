@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { syncPayment } from '@/lib/orders';
 import { getReserved, getSettings, supabaseConfigured } from '@/lib/supabase-server';
 import Reschedule from '@/components/Reschedule';
-import { canChange, canOrder, deadlineLabel, euros, longDate, OPENING_HOURS, orderRef, pickupDays, weekday } from '@/lib/dates';
+import { canChange, canOrder, deadlineLabel, euros, longDate, OPENING_HOURS, pickupDays, weekday } from '@/lib/dates';
 import { SHOP } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +44,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <p style={{ fontSize: 40, margin: 0 }}>🍵</p>
       <h1>Merci {order.first_name}, c’est réservé !</h1>
       <div className="card" style={{ margin: '0 0 20px' }}>
-        <div className="card-head">Commande {orderRef(order.number)}</div>
+        <div className="card-head">Votre précommande</div>
         <div className="card-body">
           <table className="spec">
             <tbody>
@@ -58,7 +58,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       </div>
       <div className="pickup-only">
         <span aria-hidden style={{ fontSize: 20 }}>📍</span>
-        <div><strong>Uniquement en retrait au café</strong>Présentez le mail de confirmation (envoyé à {order.email}) ou le numéro {orderRef(order.number)} au comptoir.</div>
+        <div><strong>Uniquement en retrait au café</strong>Présentez le mail de confirmation (envoyé à {order.email}) ou donnez votre nom au comptoir.</div>
       </div>
       {order.status === 'a_recuperer' && (canChange(order.pickup_date) ? (
         <Reschedule

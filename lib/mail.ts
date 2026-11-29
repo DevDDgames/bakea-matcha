@@ -2,7 +2,7 @@ import 'server-only';
 import nodemailer from 'nodemailer';
 import { SITE_URL } from './site';
 import { Order, SHOP } from './types';
-import { euros, longDate, OPENING_HOURS, orderRef, weekday, deadlineLabel } from './dates';
+import { euros, longDate, OPENING_HOURS, weekday, deadlineLabel } from './dates';
 
 // Envoi via le Gmail de Bakea (SMTP + « mot de passe d'application » Google).
 function transport() {
@@ -15,27 +15,25 @@ function transport() {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export function confirmationEmail(o: Order, productName: string, siteUrl: string, opts: { updated?: boolean } = {}) {
-  const ref = orderRef(o.number);
   const date = longDate(o.pickup_date);
   const hours = OPENING_HOURS[weekday(o.pickup_date)];
   const manageUrl = `${siteUrl}/commande/${o.id}`;
   const deadline = deadlineLabel(o.pickup_date);
   const subject = opts.updated
-    ? `Nouvelle date de retrait pour ${ref} : ${date} 🍵`
-    : `Votre précommande ${ref} — retrait le ${date} 🍵`;
+    ? `Nouvelle date de retrait : ${date} 🍵`
+    : `Votre précommande Bakea — retrait le ${date} 🍵`;
 
   const text = `Bonjour ${o.first_name},
 
 ${opts.updated ? 'Votre date de retrait a bien été modifiée.' : 'Merci pour votre précommande chez Bakea !'}
 
-Commande : ${ref}
 ${o.quantity} × ${productName} — ${euros(o.amount_cents)} (payé)
 
 RETRAIT UNIQUEMENT EN BOUTIQUE
 Le ${date}, entre ${hours}
 Bakea — ${SHOP.address}, ${SHOP.city}
 
-Présentez simplement ce mail (ou votre numéro ${ref}) au comptoir.
+Présentez simplement ce mail ou donnez votre nom au comptoir.
 Pas d'envoi postal ni de livraison.
 
 Un imprévu ? Vous pouvez changer de jour de retrait jusqu'au ${deadline} :
@@ -59,7 +57,6 @@ ${siteUrl}`;
   <h1 style="font-family:Georgia,serif;font-size:26px;margin:0 0 8px;color:#2a1d12">${opts.updated ? 'C’est noté' : 'Merci'} ${esc(o.first_name)} !</h1>
   <p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#4b3b2b">${opts.updated ? 'Votre date de retrait a bien été modifiée. Voici votre récapitulatif à jour.' : 'Votre précommande est confirmée et payée. On vous attend au café pour la récupérer.'}</p>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-    ${row('Commande', ref)}
     ${row('Produit', `${o.quantity} × ${esc(productName)}`)}
     ${row('Total payé', euros(o.amount_cents))}
     ${row('Retrait', `${date}<br><span style="font-weight:400;color:#4b3b2b">entre ${hours}</span>`)}
@@ -69,7 +66,7 @@ ${siteUrl}`;
   <div style="background:#ff4a1c;color:#fffaf0;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.5">
     <strong style="font-size:15px">📍 Retrait uniquement en boutique</strong><br>
     Bakea — ${SHOP.address}, ${SHOP.city}<br>
-    Aucune livraison ni envoi postal. Présentez ce mail ou le numéro <strong>${ref}</strong> au comptoir.
+    Aucune livraison ni envoi postal. Présentez ce mail ou donnez votre nom au comptoir.
   </div>
 </td></tr>
 <tr><td style="padding:0 28px 20px">
