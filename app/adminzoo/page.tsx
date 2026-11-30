@@ -173,7 +173,24 @@ function Orders({ session, view }: { session: Session; view: 'pickups' | 'orders
     setOrders((list) => list.map((x) => (x.id === o.id ? (data as Order) : x)));
   }
 
-  async function action(o: Order, act: 'verify' | 'resend' | 'alert' | 'refund') {
+  // Corriger l'adresse email d'un client, puis (au choix) lui renvoyer la confirmation à la nouvelle adresse
+  async function changeEmail(o: Order) {
+    const input = prompt(`Nouvelle adresse email pour ${o.first_name} ${o.last_name} :`, o.email);
+    if (input === null) return;
+    const email = input.trim().toLowerCase();
+    if (email === o.email) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return alert('Adresse email invalide.');
+    const { data, error } = await browserDb().from('orders').update({ email }).eq('id', o.id).select('*').single();
+    if (error) return alert(error.message);
+    const updated = data as Order;
+    setOrders((list) => list.map((x) => (x.id === o.id ? updated : x)));
+    if ((updated.status === 'a_recuperer' || updated.status === 'termine') && confirm(`Email modifié ✔\n\nRenvoyer le mail de confirmation à ${email} ?`)) {
+      await action(updated, 'resend');
+    }
+  }
+
+  async function action(o: Order, act: 'verify' | 'resend' | 'alert' | 'refund' | 'email') {
+    if (act === 'email') return changeEmail(o);
     if (act === 'refund' && !confirm(`Annuler la commande de ${o.first_name} ${o.last_name} et rembourser ${euros(o.amount_cents)} ?\n\nLe remboursement Stripe est immédiat et définitif (le client le reçoit sous 5 à 10 jours).`)) return;
     setBusy(o.id + act);
     const res = await fetch('/api/admin/order-action', {
@@ -457,19 +474,20 @@ function SortIcon({ dir }: { dir: 1 | -1 | 0 }) {
 }
 
 /* ------------------------------------------------------------------ */
-type Act = 'verify' | 'resend' | 'alert' | 'refund';
+type Act = 'verify' | 'resend' | 'alert' | 'refund' | 'email';
 function ActionsMenu({ order: o, busy, onAction }: { order: Order; busy: string; onAction: (a: Act) => void }) {
   const [open, setOpen] = useState<null | { top: number; right: number }>(null);
   const paid = o.status === 'a_recuperer' || o.status === 'termine';
   const items: [Act, string][] = o.status === 'en_attente_paiement'
-    ? [['verify', 'Vérifier le paiement']]
+    ? [['verify', 'Vérifier le paiement'], ['email', 'Modifier l’email']]
     : paid
       ? [
+          ['email', 'Modifier l’email'],
           ['resend', o.email_sent_at ? 'Renvoyer le mail client' : '⚠ Envoyer le mail client'],
           ['alert', 'M’envoyer l’alerte'],
           ['refund', 'Annuler et rembourser'],
         ]
-      : [];
+      : [['email', 'Modifier l’email']];
   if (!items.length) return null;
   const working = busy.startsWith(o.id);
   return (
