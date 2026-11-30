@@ -391,3 +391,9 @@ body:has(.admin) .logo img { width: 74px; }
 /* pas de cadre bleu au clic sur les onglets (seulement au clavier) */
 .tabs button:focus { outline: none; }
 .tabs button:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; border-radius: 6px; }
+
+/* chiffres collés à leur titre */
+.stat { justify-content: flex-start; gap: 10px; }
+.stat b { order: 0; }
+/* onglets : seulement le soulignement, pas de cadre */
+.tabs button:focus, .tabs button:focus-visible { outline: none; }
