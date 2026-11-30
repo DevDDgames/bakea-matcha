@@ -19,8 +19,7 @@ export default async function Home() {
     ...openDays,
     ...closedDaysInRange(s.start_date, s.end_date, s.closed_dates).map((d) => ({ date: d, hours: '', remaining: 0, closed: true })),
   ].sort((a, b) => a.date.localeCompare(b.date));
-  const photos = s.gallery;
-  const hasPhotos = photos.some(Boolean);
+  const photos = s.gallery.filter((u): u is string => !!u); // seules les photos ajoutées
   const [titleMain, titleAt] = s.page_title.split('@');
 
   const spec: [string, string][] = [
@@ -177,18 +176,16 @@ export default async function Home() {
           </div>
         </div>
 
-        <div className="section o-6">
-          <h2>Photos</h2>
-          <div className="gallery">
-            {photos.map((url, i) =>
-              url ? (
-                <div className="ph filled" key={i}><img src={url} alt={`${s.product_name} — photo ${i + 1}`} /></div>
-              ) : (
-                <div className="ph" key={i}>{hasPhotos ? '' : `Photo ${i + 1}`}</div>
-              ),
-            )}
+        {photos.length > 0 && (
+          <div className="section o-6">
+            <h2>Photos</h2>
+            <div className={`gallery n${photos.length}`}>
+              {photos.map((url, i) => (
+                <div className="ph filled" key={url}><img src={url} alt={`${s.product_name}, photo ${i + 1}`} /></div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="side-section o-8">
           <h3>Retrait en boutique</h3>
