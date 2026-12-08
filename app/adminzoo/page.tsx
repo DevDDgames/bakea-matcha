@@ -390,6 +390,8 @@ function Content() {
 
   return (
     <div>
+      <TestMails />
+
       <span className="label">Photos</span>
       <div className="uploads">
         {slots.map(({ slot, label, url }) => (
@@ -514,6 +516,43 @@ function ActionsMenu({ order: o, busy, onAction }: { order: Order; busy: string;
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+// Envoi de vrais mails de test (commande fictive de 2 pots)
+function TestMails() {
+  const [to, setTo] = useState('bakeacoffee@gmail.com');
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState('');
+  async function send(kind: 'all' | 'confirmation' | 'reminder' | 'alert') {
+    setBusy(kind);
+    setMsg('');
+    const { data } = await browserDb().auth.getSession();
+    const res = await fetch('/api/admin/test-mail', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
+      body: JSON.stringify({ to, kind }),
+    });
+    const body = await res.json().catch(() => ({}));
+    setBusy('');
+    setMsg(res.ok ? `✔ Envoyé à ${body.to}` : `❌ ${body.error ?? 'Erreur'}`);
+  }
+  return (
+    <div className="test-mails">
+      <span className="label">Tester les mails (commande fictive de 2 pots)</span>
+      <div className="test-row">
+        <input className="input" type="email" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Adresse de test" />
+        <button className="small-btn primary" disabled={!!busy} onClick={() => send('all')}>{busy === 'all' ? 'Envoi…' : 'Envoyer les 3 mails'}</button>
+      </div>
+      <div className="test-row small">
+        <button className="link-btn" disabled={!!busy} onClick={() => send('confirmation')}>Confirmation seule</button>
+        <button className="link-btn" disabled={!!busy} onClick={() => send('reminder')}>Rappel de la veille seul</button>
+        <button className="link-btn" disabled={!!busy} onClick={() => send('alert')}>Alerte « nouvelle commande » seule</button>
+      </div>
+      {msg && <div className={msg.startsWith('✔') ? 'ok' : 'error'}>{msg}</div>}
+      <div className="hint">Le bouton « Modifier ma date » du mail de test ne mène à aucune commande réelle.</div>
     </div>
   );
 }

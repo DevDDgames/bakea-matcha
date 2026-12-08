@@ -168,8 +168,8 @@ export async function notifyAdmin(o: Order, productName: string, opts: { movedFr
 }
 
 /** Envoie l'alerte à Bakea et remonte l'erreur (utilisé par le bouton de l'admin). Renvoie l'adresse destinataire. */
-export async function sendAdminAlert(o: Order, productName: string, opts: { movedFrom?: string } = {}) {
-  const to = process.env.ADMIN_EMAIL || process.env.GMAIL_USER;
+export async function sendAdminAlert(o: Order, productName: string, opts: { movedFrom?: string; to?: string } = {}) {
+  const to = opts.to || process.env.ADMIN_EMAIL || process.env.GMAIL_USER;
   if (!to) throw new Error('Missing credentials');
   const { subject, text, html } = adminEmail(o, productName, SITE_URL, opts);
   await transport().sendMail({ from: `"Site Bakea" <${process.env.GMAIL_USER}>`, to, replyTo: o.email, subject, text, html });
