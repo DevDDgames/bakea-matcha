@@ -12,6 +12,20 @@ function transport() {
   });
 }
 
+// Logo Bakea intégré au mail (pièce jointe « inline ») : s'affiche sans charger d'image externe.
+let logoCache: Buffer | null = null;
+async function logoAttachment() {
+  try {
+    if (!logoCache) {
+      const res = await fetch(`${SITE_URL}/logo.png`, { cache: 'force-cache' });
+      if (res.ok) logoCache = Buffer.from(await res.arrayBuffer());
+    }
+  } catch {
+    /* pas de logo : le texte alternatif « bakea » s'affiche */
+  }
+  return logoCache ? [{ filename: 'bakea.png', content: logoCache, cid: 'logo@bakea', contentType: 'image/png' }] : [];
+}
+
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export function confirmationEmail(o: Order, productName: string, siteUrl: string, opts: { updated?: boolean } = {}) {
@@ -31,7 +45,8 @@ ${o.quantity} × ${productName} — ${euros(o.amount_cents)} (payé)
 
 RETRAIT UNIQUEMENT EN BOUTIQUE
 Le ${date}, ${hoursText(hours)}
-Bakea — ${SHOP.address}, ${SHOP.city}
+Bakea, ${SHOP.address}, ${SHOP.city}
+Itinéraire : ${SHOP.maps}
 
 Le jour du retrait, venez au comptoir et donnez simplement votre nom et prénom.
 Pas d'envoi postal ni de livraison.
@@ -50,7 +65,7 @@ ${siteUrl}`;
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe1;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffaf0;border-radius:20px;overflow:hidden;border:1px solid #eadfcb">
 <tr><td style="padding:28px 28px 8px;text-align:center">
-  <div style="font-family:Arial Black,Arial,Helvetica,sans-serif;font-weight:900;font-size:38px;letter-spacing:-1px;color:#2a1d12;line-height:1">bakea</div>
+  <img src="cid:logo@bakea" width="140" alt="bakea" style="display:inline-block;width:140px;height:auto;border:0">
   <div style="font-family:Georgia,serif;font-style:italic;color:#ff4a1c;font-size:16px;margin-top:6px">Coffee shop à impact positif</div>
 </td></tr>
 <tr><td style="padding:16px 28px 0">
@@ -65,7 +80,7 @@ ${siteUrl}`;
 <tr><td style="padding:20px 28px">
   <div style="background:#ff4a1c;color:#fffaf0;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.5">
     <strong style="font-size:15px">📍 Retrait uniquement en boutique</strong><br>
-    Bakea — ${SHOP.address}, ${SHOP.city}<br>
+    <a href="${SHOP.maps}" style="color:#fffaf0;text-decoration:underline">Bakea, ${SHOP.address}, ${SHOP.city}</a> (ouvrir dans Maps)<br>
     Le jour du retrait, venez au comptoir et donnez simplement votre <strong>nom et prénom</strong>.<br>
     Aucune livraison ni envoi postal.
   </div>
@@ -91,6 +106,7 @@ export async function sendConfirmation(o: Order, productName: string, opts: { up
   const siteUrl = SITE_URL;
   const { subject, text, html } = confirmationEmail(o, productName, siteUrl, opts);
   await transport().sendMail({
+    attachments: await logoAttachment(),
     from: `"Bakea" <${process.env.GMAIL_USER}>`,
     to: o.email,
     replyTo: process.env.GMAIL_USER,
@@ -172,6 +188,7 @@ export function reminderEmail(o: Order, productName: string) {
 Petit rappel : demain, ${date}, vos ${pots} de ${productName} vous attendent chez Bakea.
 
 Où : ${SHOP.address}, ${SHOP.city}
+Itinéraire : ${SHOP.maps}
 Quand : ${hoursText(hours)}
 Au comptoir : donnez simplement votre nom et prénom.
 
@@ -181,7 +198,7 @@ L'équipe Bakea`;
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fffaf0;border-radius:18px;border:1px solid #eadfcb">
 <tr><td style="padding:26px 26px 8px">
-  <div style="font-family:Arial Black,Arial,Helvetica,sans-serif;font-weight:900;font-size:30px;letter-spacing:-1px;color:#2a1d12;line-height:1">bakea</div>
+  <img src="cid:logo@bakea" width="110" alt="bakea" style="display:inline-block;width:110px;height:auto;border:0">
 </td></tr>
 <tr><td style="padding:10px 26px 0">
   <h1 style="font-family:Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 10px">À demain ${esc(o.first_name)} !</h1>
@@ -189,7 +206,7 @@ L'équipe Bakea`;
 </td></tr>
 <tr><td style="padding:18px 26px">
   <div style="background:#ff4a1c;color:#fffaf0;border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.6">
-    📍 <strong>Bakea, ${SHOP.address}, ${SHOP.city}</strong><br>
+    📍 <a href="${SHOP.maps}" style="color:#fffaf0;font-weight:700;text-decoration:underline">Bakea, ${SHOP.address}, ${SHOP.city}</a><br>
     🕒 Ouvert ${hoursText(hours)}<br>
     🙋 Au comptoir, donnez simplement votre <strong>nom et prénom</strong>.
   </div>
@@ -203,5 +220,5 @@ L'équipe Bakea`;
 
 export async function sendReminder(o: Order, productName: string) {
   const { subject, text, html } = reminderEmail(o, productName);
-  await transport().sendMail({ from: `"Bakea" <${process.env.GMAIL_USER}>`, to: o.email, replyTo: process.env.GMAIL_USER, subject, text, html });
+  await transport().sendMail({ attachments: await logoAttachment(), from: `"Bakea" <${process.env.GMAIL_USER}>`, to: o.email, replyTo: process.env.GMAIL_USER, subject, text, html });
 }

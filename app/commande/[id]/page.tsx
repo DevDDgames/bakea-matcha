@@ -54,7 +54,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               <tr><th>Produit</th><td>{order.quantity} × {s.product_name} ({s.volume})</td></tr>
               <tr><th>Total payé</th><td>{euros(order.amount_cents)}</td></tr>
               <tr><th>Retrait</th><td><b>{longDate(order.pickup_date)}</b><br />{hoursText(OPENING_HOURS[weekday(order.pickup_date)])}</td></tr>
-              <tr><th>Adresse</th><td>Bakea, {SHOP.address}, {SHOP.city}</td></tr>
+              <tr><th>Adresse</th><td><a href={SHOP.maps} target="_blank" rel="noopener noreferrer" className="maps-link">Bakea, {SHOP.address}, {SHOP.city} ↗</a></td></tr>
             </tbody>
           </table>
         </div>
