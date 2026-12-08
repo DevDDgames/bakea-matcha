@@ -2,7 +2,7 @@ import 'server-only';
 import nodemailer from 'nodemailer';
 import { SITE_URL } from './site';
 import { Order, SHOP } from './types';
-import { euros, longDate, OPENING_HOURS, weekday, deadlineLabel } from './dates';
+import { euros, hoursText, longDate, OPENING_HOURS, weekday, deadlineLabel } from './dates';
 
 // Envoi via le Gmail de Bakea (SMTP + « mot de passe d'application » Google).
 function transport() {
@@ -30,7 +30,7 @@ ${opts.updated ? 'Votre date de retrait a bien été modifiée.' : 'Merci pour v
 ${o.quantity} × ${productName} — ${euros(o.amount_cents)} (payé)
 
 RETRAIT UNIQUEMENT EN BOUTIQUE
-Le ${date}, entre ${hours}
+Le ${date}, ${hoursText(hours)}
 Bakea — ${SHOP.address}, ${SHOP.city}
 
 Le jour du retrait, venez au comptoir et donnez simplement votre nom et prénom.
@@ -59,7 +59,7 @@ ${siteUrl}`;
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
     ${row('Produit', `${o.quantity} × ${esc(productName)}`)}
     ${row('Total payé', euros(o.amount_cents))}
-    ${row('Retrait', `${date}<br><span style="font-weight:400;color:#4b3b2b">entre ${hours}</span>`)}
+    ${row('Retrait', `${date}<br><span style="font-weight:400;color:#4b3b2b">${hoursText(hours)}</span>`)}
   </table>
 </td></tr>
 <tr><td style="padding:20px 28px">
@@ -158,4 +158,50 @@ export async function sendAdminAlert(o: Order, productName: string, opts: { move
   const { subject, text, html } = adminEmail(o, productName, SITE_URL, opts);
   await transport().sendMail({ from: `"Site Bakea" <${process.env.GMAIL_USER}>`, to, replyTo: o.email, subject, text, html });
   return to;
+}
+
+/* ------------------------------------------------------------------ */
+// Rappel envoyé au client la veille du retrait (tâche planifiée Vercel, 19h).
+export function reminderEmail(o: Order, productName: string) {
+  const date = longDate(o.pickup_date);
+  const hours = OPENING_HOURS[weekday(o.pickup_date)];
+  const pots = `${o.quantity} pot${o.quantity > 1 ? 's' : ''}`;
+  const subject = `Rappel : vos ${pots} vous attendent demain chez Bakea`;
+  const text = `Bonjour ${o.first_name},
+
+Petit rappel : demain, ${date}, vos ${pots} de ${productName} vous attendent chez Bakea.
+
+Où : ${SHOP.address}, ${SHOP.city}
+Quand : ${hoursText(hours)}
+Au comptoir : donnez simplement votre nom et prénom.
+
+À demain !
+L'équipe Bakea`;
+  const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#f6efe1;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#2a1d12">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fffaf0;border-radius:18px;border:1px solid #eadfcb">
+<tr><td style="padding:26px 26px 8px">
+  <div style="font-family:Arial Black,Arial,Helvetica,sans-serif;font-weight:900;font-size:30px;letter-spacing:-1px;color:#2a1d12;line-height:1">bakea</div>
+</td></tr>
+<tr><td style="padding:10px 26px 0">
+  <h1 style="font-family:Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 10px">À demain ${esc(o.first_name)} !</h1>
+  <p style="margin:0;font-size:16px;line-height:1.5;color:#4b3b2b">Vos <strong style="color:#ff4a1c">${pots}</strong> de ${esc(productName)} vous attendent demain, <strong>${date}</strong>.</p>
+</td></tr>
+<tr><td style="padding:18px 26px">
+  <div style="background:#ff4a1c;color:#fffaf0;border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.6">
+    📍 <strong>Bakea, ${SHOP.address}, ${SHOP.city}</strong><br>
+    🕒 Ouvert ${hoursText(hours)}<br>
+    🙋 Au comptoir, donnez simplement votre <strong>nom et prénom</strong>.
+  </div>
+</td></tr>
+<tr><td style="padding:0 26px 24px;font-size:13px;color:#8a7a66;line-height:1.5">
+  Un empêchement ? Répondez à ce mail.<br>L'équipe Bakea
+</td></tr>
+</table></td></tr></table></body></html>`;
+  return { subject, text, html };
+}
+
+export async function sendReminder(o: Order, productName: string) {
+  const { subject, text, html } = reminderEmail(o, productName);
+  await transport().sendMail({ from: `"Bakea" <${process.env.GMAIL_USER}>`, to: o.email, replyTo: process.env.GMAIL_USER, subject, text, html });
 }

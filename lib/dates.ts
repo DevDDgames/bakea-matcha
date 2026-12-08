@@ -85,6 +85,9 @@ export function pickupDays(start: string, end: string, closed: string[] = []) {
   return out;
 }
 
+/** « de 10h à 18h30 » */
+export const hoursText = (h: string) => `de ${h.replace(' – ', ' à ')}`;
+
 export const euros = (cents: number) =>
   (cents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: cents % 100 ? 2 : 0 });
 

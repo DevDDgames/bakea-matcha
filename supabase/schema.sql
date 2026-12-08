@@ -71,6 +71,7 @@ create table if not exists public.orders (
   payment_id text, -- id de la session Stripe Checkout (cs_…)
   paid_at timestamptz,
   email_sent_at timestamptz,
+  reminder_sent_at timestamptz,
   note text
 );
 create index if not exists orders_pickup_idx on public.orders (pickup_date);

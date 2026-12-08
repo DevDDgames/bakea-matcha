@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { syncPayment } from '@/lib/orders';
 import { getReserved, getSettings, supabaseConfigured } from '@/lib/supabase-server';
 import Reschedule from '@/components/Reschedule';
-import { canChange, canOrder, deadlineLabel, euros, longDate, OPENING_HOURS, pickupDays, weekday } from '@/lib/dates';
+import { canChange, canOrder, deadlineLabel, euros, hoursText, longDate, OPENING_HOURS, pickupDays, weekday } from '@/lib/dates';
 import { SHOP } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -53,7 +53,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <tbody>
               <tr><th>Produit</th><td>{order.quantity} × {s.product_name} ({s.volume})</td></tr>
               <tr><th>Total payé</th><td>{euros(order.amount_cents)}</td></tr>
-              <tr><th>Retrait</th><td><b>{longDate(order.pickup_date)}</b><br />entre {OPENING_HOURS[weekday(order.pickup_date)]}</td></tr>
+              <tr><th>Retrait</th><td><b>{longDate(order.pickup_date)}</b><br />{hoursText(OPENING_HOURS[weekday(order.pickup_date)])}</td></tr>
               <tr><th>Adresse</th><td>Bakea, {SHOP.address}, {SHOP.city}</td></tr>
             </tbody>
           </table>
