@@ -3,6 +3,7 @@ import { SITE_URL } from '@/lib/site';
 import { closedDaysInRange, periodLabel, dayNum, euros, monthName, OPENING_HOURS, pickupDays, weekday } from '@/lib/dates';
 import { SHOP } from '@/lib/types';
 import CoverArt from '@/components/CoverArt';
+import RichText from '@/components/RichText';
 import OrderForm, { DayOption } from '@/components/OrderForm';
 import MobileCta from '@/components/MobileCta';
 
@@ -42,7 +43,7 @@ export default async function Home() {
       {
         '@type': 'Product',
         name: `${s.product_name} — Bakea`,
-        description: s.description.replace(/\s*\[[^\]]*\]/g, ''),
+        description: s.description.replace(/\s*\[[^\]]*\]/g, '').replace(/\*/g, ''),
         image: [s.product_image_url || `${site}/og.jpg`, ...s.gallery.filter(Boolean)],
         brand: { '@type': 'Brand', name: 'Bakea' },
         offers: {
@@ -144,12 +145,12 @@ export default async function Home() {
           <div className="section o-5">
             <h2>Le produit</h2>
             <div className="prose">
-              {s.description && s.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+              {s.description && s.description.split(/\n{2,}/).map((p, i) => <p key={i}><RichText text={p} /></p>)}
             </div>
             {s.tasting && (
               <div className="tip">
                 <strong>Conseil de dégustation</strong>
-                <p>{s.tasting}</p>
+                <p><RichText text={s.tasting} /></p>
               </div>
             )}
           </div>
@@ -160,7 +161,7 @@ export default async function Home() {
           <table className="spec">
             <tbody>
               {spec.map(([k, v]) => (
-                <tr key={k}><th>{k}</th><td style={{ whiteSpace: 'pre-line' }}>{v}</td></tr>
+                <tr key={k}><th>{k}</th><td style={{ whiteSpace: 'pre-line' }}><RichText text={v} /></td></tr>
               ))}
             </tbody>
           </table>
@@ -172,7 +173,7 @@ export default async function Home() {
         <div className="section o-3">
           <h2>À propos</h2>
           <div className="prose">
-            {s.intro.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+            {s.intro.split(/\n{2,}/).map((p, i) => <p key={i}><RichText text={p} /></p>)}
           </div>
         </div>
 

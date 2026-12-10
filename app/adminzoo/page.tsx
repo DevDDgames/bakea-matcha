@@ -448,7 +448,7 @@ function Content() {
         {Field({ k: 'intro', label: 'Texte « À propos »', area: true, hint: 'Ligne vide = nouveau paragraphe.' })}
         {Field({ k: 'description', label: 'Description du produit (section « Le produit »)', area: true })}
         {Field({ k: 'tasting', label: 'Conseil de dégustation', area: true })}
-        {Field({ k: 'ingredients', label: 'Ingrédients (obligatoire)', area: true, hint: 'Par ordre décroissant de poids, avec le % des ingrédients mis en avant (ex. matcha).' })}
+        {Field({ k: 'ingredients', label: 'Ingrédients (obligatoire)', area: true, hint: 'Par ordre décroissant de poids, avec le % des ingrédients mis en avant. Mise en forme : *italique* et **gras** (astérisques autour du passage).' })}
         {Field({ k: 'allergens', label: 'Allergènes (obligatoire)', area: true })}
         {Field({ k: 'conservation', label: 'Conservation', area: true })}
         {Field({ k: 'best_before', label: 'Date de durabilité (DDM)', area: true })}
