@@ -443,7 +443,7 @@ function Content() {
           <span className="label">Jours exceptionnellement fermés</span>
           <input className="input" placeholder="ex : 2026-12-08, 2026-12-15" value={s.closed_dates.join(', ')}
             onChange={(e) => set('closed_dates', e.target.value.split(/[,\s]+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))} />
-          <div className="hint">Les lundis sont toujours fermés. Format AAAA-MM-JJ, séparés par des virgules.</div>
+          <div className="hint">Les lundis sont toujours fermés, et en janvier les mardis et mercredis aussi (retraits du jeudi au dimanche). Format AAAA-MM-JJ, séparés par des virgules.</div>
         </div>
         {Field({ k: 'intro', label: 'Texte « À propos »', area: true, hint: 'Ligne vide = nouveau paragraphe.' })}
         {Field({ k: 'description', label: 'Description du produit (section « Le produit »)', area: true })}

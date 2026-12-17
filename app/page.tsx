@@ -1,6 +1,6 @@
 import { getReserved, getSettings } from '@/lib/supabase-server';
 import { SITE_URL } from '@/lib/site';
-import { closedDaysInRange, periodLabel, dayNum, euros, monthName, OPENING_HOURS, pickupDays, weekday } from '@/lib/dates';
+import { closedDaysInRange, periodLabel, dayNum, euros, monthName, hoursFor, pickupDays } from '@/lib/dates';
 import { SHOP } from '@/lib/types';
 import CoverArt from '@/components/CoverArt';
 import RichText from '@/components/RichText';
@@ -13,7 +13,7 @@ export default async function Home() {
   const [s, reserved] = await Promise.all([getSettings(), getReserved()]);
   const openDays: DayOption[] = pickupDays(s.start_date, s.end_date, s.closed_dates).map((d) => ({
     date: d,
-    hours: OPENING_HOURS[weekday(d)],
+    hours: hoursFor(d),
     remaining: Math.max(0, s.daily_cap - (reserved[d] ?? 0)),
   }));
   const days: DayOption[] = [
@@ -70,6 +70,9 @@ export default async function Home() {
           { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '10:00', closes: '18:30' },
           { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '10:00', closes: '18:00' },
         ],
+        specialOpeningHoursSpecification: [
+          { '@type': 'OpeningHoursSpecification', validFrom: '2027-01-01', validThrough: '2027-01-01', opens: '10:00', closes: '17:30' },
+        ],
       },
     ],
   };
@@ -95,11 +98,11 @@ export default async function Home() {
 
         <div className="meta">
           <div className="meta-icon">
-            <div className="cal"><span>{monthName(s.start_date).slice(0, 3).toUpperCase()}.</span><span>{dayNum(s.start_date)}<i className="cal-arrow" aria-hidden>→</i>{dayNum(s.end_date)}</span></div>
+            <div className="cal"><span>{monthName(s.start_date) === monthName(s.end_date) ? `${monthName(s.start_date).slice(0, 3).toUpperCase()}.` : `${monthName(s.start_date).slice(0, 3)}–${monthName(s.end_date).slice(0, 3)}`.toUpperCase()}</span><span>{dayNum(s.start_date)}<i className="cal-arrow" aria-hidden>→</i>{dayNum(s.end_date)}</span></div>
           </div>
           <div className="meta-text">
             <strong>Retrait {periodLabel(s.start_date, s.end_date)}</strong>
-            <span>Du mardi au dimanche, aux horaires du café<br />{SHOP.closure}</span>
+            <span>{SHOP.pickupDays}, aux horaires du café<br />{SHOP.closure}<br />{SHOP.newYear}</span>
           </div>
         </div>
         <a className="meta meta-link" href={SHOP.maps} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir Bakea, ${SHOP.address}, ${SHOP.city} dans Maps (nouvel onglet)`}>
@@ -204,6 +207,10 @@ export default async function Home() {
             Fermé le lundi
             <br />
             <span className="closure">{SHOP.closure}</span>
+            <br />
+            <span className="closure">{SHOP.newYear}</span>
+            <br />
+            <span className="closure">En janvier, retraits du jeudi au dimanche</span>
             <br />
             <a href={SHOP.maps} target="_blank" rel="noopener noreferrer" className="maps-link">Ouvrir dans Maps ↗</a>
           </p>

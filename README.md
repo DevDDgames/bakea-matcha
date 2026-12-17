@@ -55,7 +55,7 @@ Importer le projet, puis renseigner les variables de `.env.example` dans *Settin
 Redéployer après avoir ajouté les variables.
 
 ## Fonctionnement
-1. Le client choisit un jour (mardi → dimanche, entre les dates définies dans l'admin, jamais le jour même),
+1. Le client choisit un jour (mardi → dimanche en décembre, jeudi → dimanche en janvier, entre les dates définies dans l'admin, jamais le jour même),
    une quantité (1 à 10), saisit prénom/nom/email et accepte les CGV.
 2. Le serveur crée la commande **« Paiement en attente »** dans Supabase (stock vérifié de façon atomique : un panier
    bloque son stock 30 min) puis redirige vers la page de paiement Stripe (expire au bout de 30 min).

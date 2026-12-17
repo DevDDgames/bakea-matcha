@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { dayNum, euros, hoursText, longDate, monthName, weekday } from '@/lib/dates';
 
-// Colonnes du calendrier : mardi → dimanche (fermé le lundi)
+// Colonnes du calendrier : mardi → dimanche (fermé le lundi ; en janvier, retraits du jeudi au dimanche)
 const COLS = ['mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
 const colOf = (d: string) => ({ 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 0: 6 } as Record<number, number>)[weekday(d)];
 
@@ -106,7 +106,11 @@ export default function OrderForm(props: {
             title={d.closed ? 'Café fermé' : d.remaining <= 0 ? 'Complet' : `${longDate(d.date)} (${d.hours})`}
           >
             <span className="d2">{dayNum(d.date)}</span>
-            {d.remaining <= 0 && <span className="d3">{d.closed ? 'fermé' : 'complet'}</span>}
+            {d.remaining <= 0 ? (
+              <span className="d3">{d.closed ? 'fermé' : 'complet'}</span>
+            ) : dayNum(d.date) === 1 && d.date !== days[0].date ? (
+              <span className="d3">{monthName(d.date).slice(0, 4)}.</span>
+            ) : null}
           </button>
         ))}
       </div>

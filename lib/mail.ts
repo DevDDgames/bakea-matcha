@@ -2,7 +2,7 @@ import 'server-only';
 import nodemailer from 'nodemailer';
 import { SITE_URL } from './site';
 import { Order, SHOP } from './types';
-import { euros, hoursText, longDate, OPENING_HOURS, weekday, deadlineLabel } from './dates';
+import { euros, hoursText, longDate, hoursFor, deadlineLabel } from './dates';
 
 // Envoi via le Gmail de Bakea (SMTP + « mot de passe d'application » Google).
 function transport() {
@@ -30,7 +30,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 export function confirmationEmail(o: Order, productName: string, siteUrl: string, opts: { updated?: boolean } = {}) {
   const date = longDate(o.pickup_date);
-  const hours = OPENING_HOURS[weekday(o.pickup_date)];
+  const hours = hoursFor(o.pickup_date);
   const manageUrl = `${siteUrl}/commande/${o.id}`;
   const deadline = deadlineLabel(o.pickup_date);
   const subject = opts.updated
@@ -131,7 +131,7 @@ export function adminEmail(o: Order, productName: string, siteUrl: string, opts:
     ['Produit', `${o.quantity} × ${productName}`],
     ['Montant', `${euros(o.amount_cents)} (payé)`],
     ...(opts.movedFrom ? ([['Ancienne date', longDate(opts.movedFrom)]] as [string, string][]) : []),
-    ['Retrait', `${date}, ${OPENING_HOURS[weekday(o.pickup_date)]}`],
+    ['Retrait', `${date}, ${hoursFor(o.pickup_date)}`],
   ];
   const text = `${opts.movedFrom ? 'Un client a changé sa date de retrait.' : `Nouvelle précommande payée : +${euros(o.amount_cents)}, t’es riche ma belle ! 💸`}
 
@@ -180,7 +180,7 @@ export async function sendAdminAlert(o: Order, productName: string, opts: { move
 // Rappel envoyé au client la veille du retrait (tâche planifiée Vercel, 19h).
 export function reminderEmail(o: Order, productName: string) {
   const date = longDate(o.pickup_date);
-  const hours = OPENING_HOURS[weekday(o.pickup_date)];
+  const hours = hoursFor(o.pickup_date);
   const pots = `${o.quantity} pot${o.quantity > 1 ? 's' : ''}`;
   const subject = `Rappel : vos ${pots} vous attendent demain chez Bakea`;
   const text = `Bonjour ${o.first_name},
