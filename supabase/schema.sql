@@ -106,7 +106,8 @@ begin
      or extract(isodow from p_pickup_date) = 1
      or (p_pickup_date >= date '2027-01-01' and extract(isodow from p_pickup_date) in (2, 3)) -- janvier : jeu → dim
      or p_pickup_date = any (s.closed_dates)
-     or p_pickup_date < (now() at time zone 'Europe/Paris')::date + 2 then
+     or (p_pickup_date = date '2026-12-20' and (now() at time zone 'Europe/Paris') >= timestamp '2026-12-19 18:30') -- exception : dim 20/12 commandable jusqu'au sam 19/12 18h30
+     or (p_pickup_date <> date '2026-12-20' and p_pickup_date < (now() at time zone 'Europe/Paris')::date + 2) then
     raise exception 'BAD_DATE';
   end if;
   select coalesce(sum(reserved), 0) into taken from public.reserved_by_day() r where r.pickup_date = p_pickup_date;

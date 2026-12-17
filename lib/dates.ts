@@ -77,7 +77,12 @@ export const canChange = (pickup: string) => nowParis() < changeDeadline(pickup)
 
 /** Délai de commande : au moins 48 h avant l'ouverture du café le jour du retrait. */
 export const ORDER_LEAD_DAYS = 2;
-export const orderDeadline = (pickup: string) => `${addDays(pickup, -ORDER_LEAD_DAYS)}T${startFor(pickup)}`;
+// Exceptions au délai de 48 h (jour de retrait → limite de commande, heure de Paris).
+export const ORDER_DEADLINE_OVERRIDES: Record<string, string> = {
+  '2026-12-20': '2026-12-19T18:30', // dimanche 20/12 : commandes jusqu'au samedi 19/12 à 18h30
+};
+export const orderDeadline = (pickup: string) =>
+  ORDER_DEADLINE_OVERRIDES[pickup] ?? `${addDays(pickup, -ORDER_LEAD_DAYS)}T${startFor(pickup)}`;
 export const canOrder = (pickup: string) => nowParis() < orderDeadline(pickup);
 /** « vendredi 4 décembre à 10h » */
 export function deadlineLabel(pickup: string) {
