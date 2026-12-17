@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { dayNum, euros, hoursText, longDate, monthName, weekday } from '@/lib/dates';
+import { dayNum, euros, hoursText, longDate, monthName, ORDER_DEADLINE_OVERRIDES, weekday } from '@/lib/dates';
 
 // Colonnes du calendrier : mardi → dimanche (fermé le lundi ; en janvier, retraits du jeudi au dimanche)
 const COLS = ['mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
@@ -117,6 +117,10 @@ export default function OrderForm(props: {
       <div className="day-info">
         {!selected ? <span style={{ color: 'var(--muted)' }}>Choisissez votre jour de retrait</span> : null}
         {selected ? `Retrait le ${longDate(selected.date)}, ${hoursText(selected.hours)}` + (selected.remaining <= 10 ? `, plus que ${selected.remaining} pot${selected.remaining > 1 ? 's' : ''}` : '') : ''}
+        {selected && ORDER_DEADLINE_OVERRIDES[selected.date] ? (() => {
+          const [d, t] = ORDER_DEADLINE_OVERRIDES[selected.date].split('T');
+          return <><br />Commande possible jusqu’au {longDate(d)} à {t.replace(':', 'h')}</>;
+        })() : null}
       </div>
 
       <p className="change-note">Commande au moins 48 h avant le retrait. Un imprévu ? Vous pourrez changer de jour jusqu’à 48 h avant, grâce au lien reçu par mail.</p>
