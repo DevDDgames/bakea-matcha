@@ -36,7 +36,7 @@ create table if not exists public.settings (
   max_per_order int not null default 10 check (max_per_order between 1 and 50),
   daily_cap int not null default 30 check (daily_cap >= 0),
   start_date date not null default '2026-12-05',
-  end_date date not null default '2026-12-31',
+  end_date date not null default '2027-01-31',
   closed_dates date[] not null default '{2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27}',
   updated_at timestamptz not null default now()
 );
@@ -44,7 +44,7 @@ create table if not exists public.settings (
 insert into public.settings (id, intro, description, ingredients, allergens, conservation, best_before, origin, producer)
 values (
   1,
-  E'Hey ! 🍵\n\nPour les fêtes, on lance une édition limitée de notre pâte à tartiner au matcha, préparée chez nous, rue de Lancry.\n\nPrécommandez votre pot, choisissez votre jour de retrait entre le 5 et le 31 décembre, et passez le chercher au café. On en profite pour vous offrir… un sourire et peut-être un café 😉',
+  E'Hey ! 🍵\n\nPour les fêtes, on lance une édition limitée de notre pâte à tartiner au matcha, préparée chez nous, rue de Lancry.\n\nPrécommandez votre pot, choisissez votre jour de retrait entre le 5 décembre et le 31 janvier, et passez le chercher au café. On en profite pour vous offrir… un sourire et peut-être un café 😉',
   E'Une pâte à tartiner onctueuse au matcha japonais et au chocolat blanc, avec une pointe de fleur de sel. Douce, végétale, légèrement amère : parfaite sur une tartine, une crêpe, ou directement à la cuillère. [TEXTE À ADAPTER]',
   E'Chocolat blanc 45 % (sucre, beurre de cacao, lait entier en poudre, émulsifiant : lécithine de tournesol, arôme naturel de vanille), purée d''amande blanche 30 %, huile de tournesol, sucre, matcha 4 %, fleur de sel. [À VÉRIFIER AVEC LA RECETTE]',
   E'Lait, fruits à coque (amande). Fabriqué dans un atelier qui utilise aussi : gluten, œufs, autres fruits à coque. [À VÉRIFIER]',
@@ -104,6 +104,7 @@ begin
   if p_quantity < 1 or p_quantity > s.max_per_order then raise exception 'BAD_QUANTITY'; end if;
   if p_pickup_date < s.start_date or p_pickup_date > s.end_date
      or extract(isodow from p_pickup_date) = 1
+     or (p_pickup_date >= date '2027-01-01' and extract(isodow from p_pickup_date) in (2, 3)) -- janvier : jeu → dim
      or p_pickup_date = any (s.closed_dates)
      or p_pickup_date < (now() at time zone 'Europe/Paris')::date + 2 then
     raise exception 'BAD_DATE';

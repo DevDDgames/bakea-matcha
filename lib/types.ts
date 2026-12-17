@@ -53,7 +53,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sales_open: true,
   page_title: 'Pâte à tartiner Matcha @Bakea',
   intro:
-    "Hey ! 🍵\n\nPour les fêtes, on lance une édition limitée de notre pâte à tartiner au matcha, préparée chez nous, rue de Lancry.\n\nPrécommandez votre pot, choisissez votre jour de retrait entre le 5 et le 31 décembre, et passez le chercher au café.",
+    "Hey ! 🍵\n\nPour les fêtes, on lance une édition limitée de notre pâte à tartiner au matcha, préparée chez nous, rue de Lancry.\n\nPrécommandez votre pot, choisissez votre jour de retrait entre le 5 décembre et le 31 janvier, et passez le chercher au café.",
   product_name: 'Pâte à tartiner matcha',
   price_cents: 1900,
   volume: '200 g',
@@ -74,7 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
   max_per_order: 10,
   daily_cap: 30,
   start_date: '2026-12-05',
-  end_date: '2026-12-31',
+  end_date: '2027-01-31',
   closed_dates: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'],
 };
 
@@ -84,5 +84,7 @@ export const SHOP = {
   city: '75010 Paris',
   instagram: 'https://www.instagram.com/bakea.coffee',
   closure: 'Café fermé du 21 au 27 décembre inclus',
+  newYear: '1er janvier : ouvert de 10h à 17h30',
+  pickupDays: 'En décembre du mardi au dimanche, en janvier du jeudi au dimanche',
   maps: 'https://www.google.com/maps/search/?api=1&query=Bakea+3+rue+de+Lancry+75010+Paris',
 };

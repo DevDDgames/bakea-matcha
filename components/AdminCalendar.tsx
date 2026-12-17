@@ -1,10 +1,10 @@
 'use client';
 
-import { addDays, dayNum, longDate, monthName, todayParis, weekday } from '@/lib/dates';
+import { addDays, dayNum, isPickupWeekday, longDate, monthName, todayParis, weekday } from '@/lib/dates';
 
 export type DayStat = { total: number; left: number; orders: number };
 
-// Calendrier des retraits pour l'admin : une case par jour (mardi → dimanche), pots à préparer.
+// Calendrier des retraits pour l'admin : une case par jour de retrait (mar → dim, jeu → dim en janvier), pots à préparer.
 const COLS = ['mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
 const colOf = (d: string) => ({ 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 0: 6 } as Record<number, number>)[weekday(d)];
 
@@ -20,9 +20,9 @@ export default function AdminCalendar(props: {
   const { start, end, closed, cap, stats, selected, onSelect } = props;
   const today = todayParis();
 
-  // Toutes les dates de la période (hors lundis) + les jours avec commandes hors période.
+  // Tous les jours de retrait de la période + les jours avec commandes (même hors période).
   const dates = new Set<string>();
-  for (let d = start; d <= end; d = addDays(d, 1)) if (weekday(d) !== 1) dates.add(d);
+  for (let d = start; d <= end; d = addDays(d, 1)) if (isPickupWeekday(d)) dates.add(d);
   Object.keys(stats).forEach((d) => weekday(d) !== 1 && dates.add(d));
   const sorted = [...dates].sort();
   const months = [...new Set(sorted.map((d) => d.slice(0, 7)))];
