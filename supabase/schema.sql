@@ -49,7 +49,7 @@ values (
   E'Chocolat blanc 45 % (sucre, beurre de cacao, lait entier en poudre, émulsifiant : lécithine de tournesol, arôme naturel de vanille), purée d''amande blanche 30 %, huile de tournesol, sucre, matcha 4 %, fleur de sel. [À VÉRIFIER AVEC LA RECETTE]',
   E'Lait, fruits à coque (amande). Fabriqué dans un atelier qui utilise aussi : gluten, œufs, autres fruits à coque. [À VÉRIFIER]',
   E'À conserver à température ambiante (< 25 °C), à l''abri de la lumière et de l''humidité. Ne pas mettre au réfrigérateur. Après ouverture : à consommer sous 4 semaines. [À VÉRIFIER]',
-  E'À consommer de préférence avant la date indiquée sur le pot (environ 3 mois après fabrication). [À VÉRIFIER]',
+  E'À consommer de préférence avant la date indiquée sur le pot (environ 1 mois après la date de retrait que vous avez choisie).',
   E'Matcha bio d''Uji (Japon). [À VÉRIFIER]',
   E'Bakea — 3 rue de Lancry, 75010 Paris'
 ) on conflict (id) do nothing;

@@ -66,7 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   allergens: 'Lait, fruits à coque (amande). Fabriqué dans un atelier qui utilise aussi : gluten, œufs, autres fruits à coque. [À VÉRIFIER]',
   conservation:
     "À conserver à température ambiante (< 25 °C), à l'abri de la lumière et de l'humidité. Après ouverture : à consommer sous 4 semaines. [À VÉRIFIER]",
-  best_before: 'À consommer de préférence avant la date indiquée sur le pot (environ 3 mois après fabrication). [À VÉRIFIER]',
+  best_before: 'À consommer de préférence avant la date indiquée sur le pot (environ 1 mois après la date de retrait que vous avez choisie).',
   origin: "Matcha bio d'Uji (Japon). [À VÉRIFIER]",
   producer: 'Bakea — 3 rue de Lancry, 75010 Paris',
   product_image_url: null,

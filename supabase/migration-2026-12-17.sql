@@ -37,3 +37,10 @@ begin
   return o;
 end;
 $$;
+
+-- 3) Date de durabilité minimale : environ 1 mois après la date de retrait
+update public.settings
+set best_before = replace(
+      replace(best_before, '(environ 3 mois après fabrication). [À VÉRIFIER]', '(environ 1 mois après la date de retrait que vous avez choisie).'),
+      'environ 3 mois après fabrication', 'environ 1 mois après la date de retrait que vous avez choisie')
+where id = 1;
